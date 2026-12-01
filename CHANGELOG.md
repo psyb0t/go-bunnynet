@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.5.1, 2026-12-01
+
+- Added Pull Zone tag endpoints: `GET /pullzone/tags` (`Client.ListPullZoneTagsEndpointListTags`), `GET /pullzone/{id}/tags` (`Client.GetPullZoneTagsEndpointGetTags`), `POST /pullzone/{id}/tags` (`Client.AddPullZoneTagsEndpointAddTags` and `AddPullZoneTagsEndpointAddTagsWithBody`) and `DELETE /pullzone/{id}/tags` (`Client.RemovePullZoneTagsEndpointRemoveTags`).
+- Added the matching `ClientWithResponses` methods with the `WithResponse` suffix, the request builders `NewListPullZoneTagsEndpointListTagsRequest`, `NewGetPullZoneTagsEndpointGetTagsRequest`, `NewAddPullZoneTagsEndpointAddTagsRequest`, `NewAddPullZoneTagsEndpointAddTagsRequestWithBody` and `NewRemovePullZoneTagsEndpointRemoveTagsRequest`, and the `Parse...Response` functions and `...Response` types for each.
+- Added the models `AddPullZoneTagsModel`, `PullZoneTagModel`, `PullZoneTagsModel` and `PaginationListModelOfPullZoneTagsModel`, the parameter types `ListPullZoneTagsEndpointListTagsParams` and `RemovePullZoneTagsEndpointRemoveTagsParams`, and the alias `AddPullZoneTagsEndpointAddTagsJSONRequestBody`.
+- `ClientInterface` and `ClientWithResponsesInterface` gain the new methods. Code that implements or mocks these interfaces must add them.
+- `DeleteVideoLibraryEndpointDeleteVideoLibraryResponse` now has a `JSON400` field and a `GetJSON400` method that return `*ApiErrorData`.
+- Documentation only: the doc comments on `StatisticsPublicGetStatisticsParams.PullZone` and `LoadUserBalanceHistory` now describe scoped API key behavior.
+
 ## v0.5.0, 2026-11-17
 
 - `UsageBreakdown.TotalUnits` is now `*float64` instead of `*int64`. Code that reads or assigns this field must change.

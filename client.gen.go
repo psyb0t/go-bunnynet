@@ -1552,6 +1552,12 @@ type AddHostnameRequestModel struct {
 	Hostname string `json:"Hostname"`
 }
 
+// AddPullZoneTagsModel defines model for AddPullZoneTagsModel.
+type AddPullZoneTagsModel struct {
+	// Tags The tags to add. A tag whose key already exists on the Pull Zone overwrites the existing value; other tags are left unchanged.
+	Tags *[]PullZoneTagModel `json:"Tags,omitempty"`
+}
+
 // ApiErrorData defines model for ApiErrorData.
 type ApiErrorData struct {
 	ErrorKey *string `json:"ErrorKey,omitempty"`
@@ -3440,6 +3446,14 @@ type PaginationListModelOfDnsZoneModel struct {
 	HasMoreItems *bool           `json:"HasMoreItems,omitempty"`
 	Items        *[]DnsZoneModel `json:"Items,omitempty"`
 	TotalItems   *int32          `json:"TotalItems,omitempty"`
+}
+
+// PaginationListModelOfPullZoneTagsModel defines model for PaginationListModelOfPullZoneTagsModel.
+type PaginationListModelOfPullZoneTagsModel struct {
+	CurrentPage  *int32               `json:"CurrentPage,omitempty"`
+	HasMoreItems *bool                `json:"HasMoreItems,omitempty"`
+	Items        *[]PullZoneTagsModel `json:"Items,omitempty"`
+	TotalItems   *int32               `json:"TotalItems,omitempty"`
 }
 
 // PaginationListModelOfVideoLibraryModel defines model for PaginationListModelOfVideoLibraryModel.
@@ -5580,6 +5594,24 @@ type PullZoneSettingsModel_Type struct {
 	union json.RawMessage
 }
 
+// PullZoneTagModel defines model for PullZoneTagModel.
+type PullZoneTagModel struct {
+	// Key The tag key. Keys are unique per Pull Zone, compared case-insensitively.
+	Key *string `json:"Key,omitempty"`
+
+	// Value The tag value. May be empty.
+	Value *string `json:"Value,omitempty"`
+}
+
+// PullZoneTagsModel defines model for PullZoneTagsModel.
+type PullZoneTagsModel struct {
+	// PullZoneId The ID of the Pull Zone
+	PullZoneId *int64 `json:"PullZoneId,omitempty"`
+
+	// Tags All tags on the Pull Zone
+	Tags *[]PullZoneTagModel `json:"Tags,omitempty"`
+}
+
 // PullZoneType 0 = Premium
 // 1 = Volume
 type PullZoneType int
@@ -7078,6 +7110,17 @@ type PullZonePublicLoadFreeCertificateParams struct {
 	UseOnlyHttp01 *bool `form:"useOnlyHttp01,omitempty" json:"useOnlyHttp01,omitempty"`
 }
 
+// ListPullZoneTagsEndpointListTagsParams defines parameters for ListPullZoneTagsEndpointListTags.
+type ListPullZoneTagsEndpointListTagsParams struct {
+	// Key Only return Pull Zones that have a tag with this key
+	Key *string `form:"key,omitempty" json:"key,omitempty"`
+
+	// Value Only return Pull Zones whose tag with the given key has this value. Requires key.
+	Value   *string `form:"value,omitempty" json:"value,omitempty"`
+	Page    *int32  `form:"page,omitempty" json:"page,omitempty"`
+	PerPage *int32  `form:"perPage,omitempty" json:"perPage,omitempty"`
+}
+
 // PullZonePublicIndexParams defines parameters for PullZonePublicIndex.
 type PullZonePublicIndexParams struct {
 	// IncludeCertificate Determines if the result hostnames should contain the SSL certificate
@@ -7087,6 +7130,12 @@ type PullZonePublicIndexParams struct {
 // PullZonePublicPurgeCachePostByTagJSONBody defines parameters for PullZonePublicPurgeCachePostByTag.
 type PullZonePublicPurgeCachePostByTagJSONBody struct {
 	union json.RawMessage
+}
+
+// RemovePullZoneTagsEndpointRemoveTagsParams defines parameters for RemovePullZoneTagsEndpointRemoveTags.
+type RemovePullZoneTagsEndpointRemoveTagsParams struct {
+	// Keys The keys of the tags to remove. Keys that don't exist are ignored.
+	Keys *[]string `form:"keys,omitempty" json:"keys,omitempty"`
 }
 
 // GetOptimizerStatisticsEndpointGetOptimizerStatisticsParams defines parameters for GetOptimizerStatisticsEndpointGetOptimizerStatistics.
@@ -7152,7 +7201,7 @@ type StatisticsPublicGetStatisticsParams struct {
 	// DateTo (Optional) The end date of the statistics. If no value is passed, the last 30 days will be returned.
 	DateTo *time.Time `form:"dateTo,omitempty" json:"dateTo,omitempty"`
 
-	// PullZone (Optional) If set, the statistics will be only returned for the given Pull Zone
+	// PullZone (Optional) If set, the statistics will be only returned for the given Pull Zone. Scoped API keys need access to all Pull Zones when this is not set.
 	PullZone *int64 `form:"pullZone,omitempty" json:"pullZone,omitempty"`
 
 	// ServerZoneId (Optional) If set, the statistics will be only returned for the given region ID
@@ -7185,7 +7234,7 @@ type StatisticsPublicGetStatisticsParams struct {
 	// LoadGeographicTrafficDistribution Load Geographic Traffic Distribution
 	LoadGeographicTrafficDistribution *bool `form:"loadGeographicTrafficDistribution,omitempty" json:"loadGeographicTrafficDistribution,omitempty"`
 
-	// LoadUserBalanceHistory Load User Balance History
+	// LoadUserBalanceHistory Load User Balance History. For scoped API keys without the Billing.Read permission, the balance history is returned as zeros.
 	LoadUserBalanceHistory *bool `form:"loadUserBalanceHistory,omitempty" json:"loadUserBalanceHistory,omitempty"`
 }
 
@@ -7375,6 +7424,9 @@ type ResetSecurityKeyEndpointResetSecurityKeyJSONRequestBody = ResetPullZoneSecu
 
 // PullZonePublicSetForceSSLJSONRequestBody defines body for PullZonePublicSetForceSSL for application/json ContentType.
 type PullZonePublicSetForceSSLJSONRequestBody = ForceSSLRequestModel
+
+// AddPullZoneTagsEndpointAddTagsJSONRequestBody defines body for AddPullZoneTagsEndpointAddTags for application/json ContentType.
+type AddPullZoneTagsEndpointAddTagsJSONRequestBody = AddPullZoneTagsModel
 
 // PullZonePublicUpdatePrivateKeyTypeJSONRequestBody defines body for PullZonePublicUpdatePrivateKeyType for application/json ContentType.
 type PullZonePublicUpdatePrivateKeyTypeJSONRequestBody = PrivateKeyUpdateModel
@@ -12446,6 +12498,11 @@ type ClientInterface interface {
 	// Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
 	PullZonePublicRequestExternalHttpCertificate(ctx context.Context, body PullZonePublicRequestExternalHttpCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListPullZoneTagsEndpointListTags List Tags Across Pull Zones
+	//
+	// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
+	ListPullZoneTagsEndpointListTags(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PullZonePublicDelete Delete Pull Zone
 	//
 	// Corresponds with DELETE /pullzone/{id} (the `PullZonePublicDelete` operationId).
@@ -12651,6 +12708,30 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
 	PullZonePublicSetForceSSL(ctx context.Context, id int64, body PullZonePublicSetForceSSLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemovePullZoneTagsEndpointRemoveTags Remove Pull Zone Tags
+	//
+	// Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
+	RemovePullZoneTagsEndpointRemoveTags(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPullZoneTagsEndpointGetTags List Pull Zone Tags
+	//
+	// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
+	GetPullZoneTagsEndpointGetTags(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddPullZoneTagsEndpointAddTagsWithBody Add Pull Zone Tags
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+	AddPullZoneTagsEndpointAddTagsWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddPullZoneTagsEndpointAddTags Add Pull Zone Tags
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+	AddPullZoneTagsEndpointAddTags(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicUpdatePrivateKeyTypeWithBody Change hostname private key type
 	//
@@ -14118,6 +14199,21 @@ func (c *Client) PullZonePublicRequestExternalHttpCertificate(ctx context.Contex
 	return c.Client.Do(req)
 }
 
+// ListPullZoneTagsEndpointListTags List Tags Across Pull Zones
+//
+// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
+func (c *Client) ListPullZoneTagsEndpointListTags(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPullZoneTagsEndpointListTagsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PullZonePublicDelete Delete Pull Zone
 //
 // Corresponds with DELETE /pullzone/{id} (the `PullZonePublicDelete` operationId).
@@ -14614,6 +14710,70 @@ func (c *Client) PullZonePublicSetForceSSLWithBody(ctx context.Context, id int64
 // Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
 func (c *Client) PullZonePublicSetForceSSL(ctx context.Context, id int64, body PullZonePublicSetForceSSLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicSetForceSSLRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemovePullZoneTagsEndpointRemoveTags Remove Pull Zone Tags
+//
+// Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
+func (c *Client) RemovePullZoneTagsEndpointRemoveTags(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemovePullZoneTagsEndpointRemoveTagsRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPullZoneTagsEndpointGetTags List Pull Zone Tags
+//
+// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
+func (c *Client) GetPullZoneTagsEndpointGetTags(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPullZoneTagsEndpointGetTagsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddPullZoneTagsEndpointAddTagsWithBody Add Pull Zone Tags
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+func (c *Client) AddPullZoneTagsEndpointAddTagsWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddPullZoneTagsEndpointAddTagsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddPullZoneTagsEndpointAddTags Add Pull Zone Tags
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+func (c *Client) AddPullZoneTagsEndpointAddTags(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddPullZoneTagsEndpointAddTagsRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -17982,6 +18142,96 @@ func NewPullZonePublicRequestExternalHttpCertificateRequestWithBody(server strin
 	return req, nil
 }
 
+// NewListPullZoneTagsEndpointListTagsRequest constructs an http.Request for the ListPullZoneTagsEndpointListTags method
+func NewListPullZoneTagsEndpointListTagsRequest(server string, params *ListPullZoneTagsEndpointListTagsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/pullzone/tags")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Key != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "key", *params.Key, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Value != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "value", *params.Value, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "perPage", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewPullZonePublicDeleteRequest constructs an http.Request for the PullZonePublicDelete method
 func NewPullZonePublicDeleteRequest(server string, id int64) (*http.Request, error) {
 	var err error
@@ -18716,6 +18966,148 @@ func NewPullZonePublicSetForceSSLRequestWithBody(server string, id int64, conten
 	}
 
 	operationPath := fmt.Sprintf("/pullzone/%s/setForceSSL", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemovePullZoneTagsEndpointRemoveTagsRequest constructs an http.Request for the RemovePullZoneTagsEndpointRemoveTags method
+func NewRemovePullZoneTagsEndpointRemoveTagsRequest(server string, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/pullzone/%s/tags", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Keys != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keys", *params.Keys, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPullZoneTagsEndpointGetTagsRequest constructs an http.Request for the GetPullZoneTagsEndpointGetTags method
+func NewGetPullZoneTagsEndpointGetTagsRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/pullzone/%s/tags", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddPullZoneTagsEndpointAddTagsRequest calls the generic AddPullZoneTagsEndpointAddTags builder with application/json body
+func NewAddPullZoneTagsEndpointAddTagsRequest(server string, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddPullZoneTagsEndpointAddTagsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewAddPullZoneTagsEndpointAddTagsRequestWithBody constructs an http.Request for the AddPullZoneTagsEndpointAddTags method, with any body, and a specified content type
+func NewAddPullZoneTagsEndpointAddTagsRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/pullzone/%s/tags", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -21851,6 +22243,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
 	PullZonePublicRequestExternalHttpCertificateWithResponse(ctx context.Context, body PullZonePublicRequestExternalHttpCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRequestExternalHttpCertificateResponse, error)
 
+	// ListPullZoneTagsEndpointListTagsWithResponse List Tags Across Pull Zones
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
+	ListPullZoneTagsEndpointListTagsWithResponse(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*ListPullZoneTagsEndpointListTagsResponse, error)
+
 	// PullZonePublicDeleteWithResponse Delete Pull Zone
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -22060,6 +22459,34 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
 	PullZonePublicSetForceSSLWithResponse(ctx context.Context, id int64, body PullZonePublicSetForceSSLJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicSetForceSSLResponse, error)
+
+	// RemovePullZoneTagsEndpointRemoveTagsWithResponse Remove Pull Zone Tags
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
+	RemovePullZoneTagsEndpointRemoveTagsWithResponse(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*RemovePullZoneTagsEndpointRemoveTagsResponse, error)
+
+	// GetPullZoneTagsEndpointGetTagsWithResponse List Pull Zone Tags
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
+	GetPullZoneTagsEndpointGetTagsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetPullZoneTagsEndpointGetTagsResponse, error)
+
+	// AddPullZoneTagsEndpointAddTagsWithBodyWithResponse Add Pull Zone Tags
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+	AddPullZoneTagsEndpointAddTagsWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddPullZoneTagsEndpointAddTagsResponse, error)
+
+	// AddPullZoneTagsEndpointAddTagsWithResponse Add Pull Zone Tags
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+	AddPullZoneTagsEndpointAddTagsWithResponse(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*AddPullZoneTagsEndpointAddTagsResponse, error)
 
 	// PullZonePublicUpdatePrivateKeyTypeWithBodyWithResponse Change hostname private key type
 	//
@@ -24744,6 +25171,47 @@ func (r PullZonePublicRequestExternalHttpCertificateResponse) ContentType() stri
 	return ""
 }
 
+type ListPullZoneTagsEndpointListTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PaginationListModelOfPullZoneTagsModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListPullZoneTagsEndpointListTagsResponse) GetJSON200() *PaginationListModelOfPullZoneTagsModel {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r ListPullZoneTagsEndpointListTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPullZoneTagsEndpointListTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPullZoneTagsEndpointListTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListPullZoneTagsEndpointListTagsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PullZonePublicDeleteResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -25380,6 +25848,171 @@ func (r PullZonePublicSetForceSSLResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PullZonePublicSetForceSSLResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemovePullZoneTagsEndpointRemoveTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]PullZoneTagModel
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) GetJSON200() *[]PullZoneTagModel {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemovePullZoneTagsEndpointRemoveTagsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPullZoneTagsEndpointGetTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]PullZoneTagModel
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPullZoneTagsEndpointGetTagsResponse) GetJSON200() *[]PullZoneTagModel {
+	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPullZoneTagsEndpointGetTagsResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPullZoneTagsEndpointGetTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPullZoneTagsEndpointGetTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPullZoneTagsEndpointGetTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPullZoneTagsEndpointGetTagsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddPullZoneTagsEndpointAddTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]PullZoneTagModel
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddPullZoneTagsEndpointAddTagsResponse) GetJSON200() *[]PullZoneTagModel {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AddPullZoneTagsEndpointAddTagsResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddPullZoneTagsEndpointAddTagsResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r AddPullZoneTagsEndpointAddTagsResponse) GetJSON409() *ApiErrorData {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r AddPullZoneTagsEndpointAddTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddPullZoneTagsEndpointAddTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddPullZoneTagsEndpointAddTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddPullZoneTagsEndpointAddTagsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -26558,6 +27191,13 @@ func (r GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponse) Conten
 type DeleteVideoLibraryEndpointDeleteVideoLibraryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteVideoLibraryEndpointDeleteVideoLibraryResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
 }
 
 // GetBody returns the raw response body bytes
@@ -28224,6 +28864,19 @@ func (c *ClientWithResponses) PullZonePublicRequestExternalHttpCertificateWithRe
 	return ParsePullZonePublicRequestExternalHttpCertificateResponse(rsp)
 }
 
+// ListPullZoneTagsEndpointListTagsWithResponse List Tags Across Pull Zones
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
+func (c *ClientWithResponses) ListPullZoneTagsEndpointListTagsWithResponse(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*ListPullZoneTagsEndpointListTagsResponse, error) {
+	rsp, err := c.ListPullZoneTagsEndpointListTags(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPullZoneTagsEndpointListTagsResponse(rsp)
+}
+
 // PullZonePublicDeleteWithResponse Delete Pull Zone
 //
 // Returns a wrapper object for the known response body format(s).
@@ -28612,6 +29265,58 @@ func (c *ClientWithResponses) PullZonePublicSetForceSSLWithResponse(ctx context.
 		return nil, err
 	}
 	return ParsePullZonePublicSetForceSSLResponse(rsp)
+}
+
+// RemovePullZoneTagsEndpointRemoveTagsWithResponse Remove Pull Zone Tags
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
+func (c *ClientWithResponses) RemovePullZoneTagsEndpointRemoveTagsWithResponse(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*RemovePullZoneTagsEndpointRemoveTagsResponse, error) {
+	rsp, err := c.RemovePullZoneTagsEndpointRemoveTags(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemovePullZoneTagsEndpointRemoveTagsResponse(rsp)
+}
+
+// GetPullZoneTagsEndpointGetTagsWithResponse List Pull Zone Tags
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
+func (c *ClientWithResponses) GetPullZoneTagsEndpointGetTagsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetPullZoneTagsEndpointGetTagsResponse, error) {
+	rsp, err := c.GetPullZoneTagsEndpointGetTags(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPullZoneTagsEndpointGetTagsResponse(rsp)
+}
+
+// AddPullZoneTagsEndpointAddTagsWithBodyWithResponse Add Pull Zone Tags
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+func (c *ClientWithResponses) AddPullZoneTagsEndpointAddTagsWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddPullZoneTagsEndpointAddTagsResponse, error) {
+	rsp, err := c.AddPullZoneTagsEndpointAddTagsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddPullZoneTagsEndpointAddTagsResponse(rsp)
+}
+
+// AddPullZoneTagsEndpointAddTagsWithResponse Add Pull Zone Tags
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
+func (c *ClientWithResponses) AddPullZoneTagsEndpointAddTagsWithResponse(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*AddPullZoneTagsEndpointAddTagsResponse, error) {
+	rsp, err := c.AddPullZoneTagsEndpointAddTags(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddPullZoneTagsEndpointAddTagsResponse(rsp)
 }
 
 // PullZonePublicUpdatePrivateKeyTypeWithBodyWithResponse Change hostname private key type
@@ -31275,6 +31980,38 @@ func ParsePullZonePublicRequestExternalHttpCertificateResponse(rsp *http.Respons
 	return response, nil
 }
 
+// ParseListPullZoneTagsEndpointListTagsResponse parses an HTTP response from a ListPullZoneTagsEndpointListTagsWithResponse call
+func ParseListPullZoneTagsEndpointListTagsResponse(rsp *http.Response) (*ListPullZoneTagsEndpointListTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPullZoneTagsEndpointListTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PaginationListModelOfPullZoneTagsModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParsePullZonePublicDeleteResponse parses an HTTP response from a PullZonePublicDeleteWithResponse call
 func ParsePullZonePublicDeleteResponse(rsp *http.Response) (*PullZonePublicDeleteResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -31809,6 +32546,144 @@ func ParsePullZonePublicSetForceSSLResponse(rsp *http.Response) (*PullZonePublic
 
 	case rsp.StatusCode == 404:
 		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseRemovePullZoneTagsEndpointRemoveTagsResponse parses an HTTP response from a RemovePullZoneTagsEndpointRemoveTagsWithResponse call
+func ParseRemovePullZoneTagsEndpointRemoveTagsResponse(rsp *http.Response) (*RemovePullZoneTagsEndpointRemoveTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemovePullZoneTagsEndpointRemoveTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []PullZoneTagModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPullZoneTagsEndpointGetTagsResponse parses an HTTP response from a GetPullZoneTagsEndpointGetTagsWithResponse call
+func ParseGetPullZoneTagsEndpointGetTagsResponse(rsp *http.Response) (*GetPullZoneTagsEndpointGetTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPullZoneTagsEndpointGetTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []PullZoneTagModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseAddPullZoneTagsEndpointAddTagsResponse parses an HTTP response from a AddPullZoneTagsEndpointAddTagsWithResponse call
+func ParseAddPullZoneTagsEndpointAddTagsResponse(rsp *http.Response) (*AddPullZoneTagsEndpointAddTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddPullZoneTagsEndpointAddTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []PullZoneTagModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case rsp.StatusCode == 500:
 		break // No content-type
@@ -32722,6 +33597,28 @@ func ParseDeleteVideoLibraryEndpointDeleteVideoLibraryResponse(rsp *http.Respons
 	response := &DeleteVideoLibraryEndpointDeleteVideoLibraryResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
 	}
 
 	return response, nil
