@@ -2,6 +2,11 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.5.2, 2026-12-02
+
+- Added the `PullZoneOriginTypeStreamLibrary` constant (value 8) to `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns true for it.
+- Documentation only: the `OriginType` doc comments on `PullZoneAddModel`, `PullZoneModel` and `PullZoneSettingsModel` now list "8 = Stream Library".
+
 ## v0.5.1, 2026-12-01
 
 - Added Pull Zone tag endpoints: `GET /pullzone/tags` (`Client.ListPullZoneTagsEndpointListTags`), `GET /pullzone/{id}/tags` (`Client.GetPullZoneTagsEndpointGetTags`), `POST /pullzone/{id}/tags` (`Client.AddPullZoneTagsEndpointAddTags` and `AddPullZoneTagsEndpointAddTagsWithBody`) and `DELETE /pullzone/{id}/tags` (`Client.RemovePullZoneTagsEndpointRemoveTags`).

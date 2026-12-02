@@ -1172,6 +1172,7 @@ const (
 	PullZoneOriginTypeOriginUrl       PullZoneOriginType = 0
 	PullZoneOriginTypePushZone        PullZoneOriginType = 6
 	PullZoneOriginTypeStorageZone     PullZoneOriginType = 2
+	PullZoneOriginTypeStreamLibrary   PullZoneOriginType = 8
 )
 
 // Valid indicates whether the value is a known member of the PullZoneOriginType enum.
@@ -1190,6 +1191,8 @@ func (e PullZoneOriginType) Valid() bool {
 	case PullZoneOriginTypePushZone:
 		return true
 	case PullZoneOriginTypeStorageZone:
+		return true
+	case PullZoneOriginTypeStreamLibrary:
 		return true
 	default:
 		return false
@@ -4009,6 +4012,7 @@ type PullZoneAddModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneAddModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -4191,6 +4195,7 @@ type PullZoneAddModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneAddModel_OriginType struct {
 	union json.RawMessage
 }
@@ -4697,6 +4702,7 @@ type PullZoneModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl The origin URL of the pull zone where the files are fetched from.
@@ -4895,6 +4901,7 @@ type PullZoneModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneModel_OriginType struct {
 	union json.RawMessage
 }
@@ -4963,6 +4970,7 @@ type PullZoneOptimizerClassModel struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneOriginType int
 
 // PullZonePurgeModel defines model for PullZonePurgeModel.
@@ -5360,6 +5368,7 @@ type PullZoneSettingsModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneSettingsModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -5542,6 +5551,7 @@ type PullZoneSettingsModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneSettingsModel_OriginType struct {
 	union json.RawMessage
 }
