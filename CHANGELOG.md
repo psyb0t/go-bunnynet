@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.0, 2026-12-03
+
+- Removed the `PullZoneOriginTypeStreamLibrary` constant (value 8) from `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns false for 8. Code that references the constant must change.
+- Added a `JSON429` field and a `GetJSON429` method to `PullZonePublicIndexAllResponse`.
+- Documentation only: the `OriginType` doc comments on `PullZoneAddModel`, `PullZoneModel` and `PullZoneSettingsModel` no longer list "8 = Stream Library".
+- Documentation only: doc comments on many `ClientInterface` methods and request builders now list the scoped API key permissions they need, for example `Billing.Read`, `DnsZone.Create`, `StorageZone.Statistics` and `AuditLog.Read`.
+
 ## v0.5.2, 2026-12-02
 
 - Added the `PullZoneOriginTypeStreamLibrary` constant (value 8) to `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns true for it.

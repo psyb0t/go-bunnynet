@@ -1172,7 +1172,6 @@ const (
 	PullZoneOriginTypeOriginUrl       PullZoneOriginType = 0
 	PullZoneOriginTypePushZone        PullZoneOriginType = 6
 	PullZoneOriginTypeStorageZone     PullZoneOriginType = 2
-	PullZoneOriginTypeStreamLibrary   PullZoneOriginType = 8
 )
 
 // Valid indicates whether the value is a known member of the PullZoneOriginType enum.
@@ -1191,8 +1190,6 @@ func (e PullZoneOriginType) Valid() bool {
 	case PullZoneOriginTypePushZone:
 		return true
 	case PullZoneOriginTypeStorageZone:
-		return true
-	case PullZoneOriginTypeStreamLibrary:
 		return true
 	default:
 		return false
@@ -4012,7 +4009,6 @@ type PullZoneAddModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
-	// 8 = Stream Library
 	OriginType *PullZoneAddModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -4195,7 +4191,6 @@ type PullZoneAddModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
-// 8 = Stream Library
 type PullZoneAddModel_OriginType struct {
 	union json.RawMessage
 }
@@ -4702,7 +4697,6 @@ type PullZoneModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
-	// 8 = Stream Library
 	OriginType *PullZoneModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl The origin URL of the pull zone where the files are fetched from.
@@ -4901,7 +4895,6 @@ type PullZoneModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
-// 8 = Stream Library
 type PullZoneModel_OriginType struct {
 	union json.RawMessage
 }
@@ -4970,7 +4963,6 @@ type PullZoneOptimizerClassModel struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
-// 8 = Stream Library
 type PullZoneOriginType int
 
 // PullZonePurgeModel defines model for PullZonePurgeModel.
@@ -5368,7 +5360,6 @@ type PullZoneSettingsModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
-	// 8 = Stream Library
 	OriginType *PullZoneSettingsModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -5551,7 +5542,6 @@ type PullZoneSettingsModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
-// 8 = Stream Library
 type PullZoneSettingsModel_OriginType struct {
 	union json.RawMessage
 }
@@ -12094,32 +12084,56 @@ type ClientInterface interface {
 
 	// GetBillingDetailsEndpointGetBillingDetails Get Billing Details
 	//
-	// Get the billing status details.
+	// Get the billing status details
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Corresponds with GET /billing (the `GetBillingDetailsEndpointGetBillingDetails` operationId).
 	GetBillingDetailsEndpointGetBillingDetails(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAffiliateDetailsEndpointAffiliateDetails Get affiliate details
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Corresponds with GET /billing/affiliate (the `GetAffiliateDetailsEndpointAffiliateDetails` operationId).
 	GetAffiliateDetailsEndpointAffiliateDetails(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf Download Payment Request Invoice PDF
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Corresponds with GET /billing/payment-request-invoice/{id}/pdf (the `DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf` operationId).
 	DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPaymentRequestsEndpointGetPaymentRequests Get Pending Payment Requests
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Corresponds with GET /billing/payment-requests (the `GetPaymentRequestsEndpointGetPaymentRequests` operationId).
 	GetPaymentRequestsEndpointGetPaymentRequests(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetBillingSummaryEndpointGetSummaryEndpoint Get Billing Summary
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Corresponds with GET /billing/summary (the `GetBillingSummaryEndpointGetSummaryEndpoint` operationId).
 	GetBillingSummaryEndpointGetSummaryEndpoint(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BillingSummaryPublicGetBillingSummaryPdf Get Billing Summary Document
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Corresponds with GET /billing/summary/{billingRecordId}/pdf (the `BillingSummaryPublicGetBillingSummaryPdf` operationId).
 	BillingSummaryPublicGetBillingSummaryPdf(ctx context.Context, billingRecordId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12131,10 +12145,19 @@ type ClientInterface interface {
 
 	// DnsZonePublicIndex List DNS Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Corresponds with GET /dnszone (the `DnsZonePublicIndex` operationId).
 	DnsZonePublicIndex(ctx context.Context, params *DnsZonePublicIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicAddWithBody Add DNS Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12143,12 +12166,22 @@ type ClientInterface interface {
 
 	// DnsZonePublicAdd Add DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone (the `DnsZonePublicAdd` operationId).
 	DnsZonePublicAdd(ctx context.Context, body DnsZonePublicAddJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicCheckAvailabilityWithBody Check the DNS zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12157,12 +12190,23 @@ type ClientInterface interface {
 
 	// DnsZonePublicCheckAvailability Check the DNS zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone/checkavailability (the `DnsZonePublicCheckAvailability` operationId).
 	DnsZonePublicCheckAvailability(ctx context.Context, body DnsZonePublicCheckAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TriggerDnsZoneRecordScanEndpointTriggerScanWithBody Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12171,6 +12215,11 @@ type ClientInterface interface {
 
 	// TriggerDnsZoneRecordScanEndpointTriggerScan Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
@@ -12178,15 +12227,28 @@ type ClientInterface interface {
 
 	// DnsZonePublicDelete Delete DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Delete`
+	//
 	// Corresponds with DELETE /dnszone/{id} (the `DnsZonePublicDelete` operationId).
 	DnsZonePublicDelete(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicIndex2 Get DNS Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Corresponds with GET /dnszone/{id} (the `DnsZonePublicIndex2` operationId).
 	DnsZonePublicIndex2(ctx context.Context, id int64, params *DnsZonePublicIndex2Params, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicUpdateWithBody Update DNS Zones
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12195,6 +12257,10 @@ type ClientInterface interface {
 
 	// DnsZonePublicUpdate Update DNS Zones
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone/{id} (the `DnsZonePublicUpdate` operationId).
@@ -12202,23 +12268,44 @@ type ClientInterface interface {
 
 	// ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone Disable DNSSEC on a DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Corresponds with DELETE /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone` operationId).
 	ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone Enable DNSSEC on a DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Corresponds with POST /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone` operationId).
 	ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicExport performs a GET /dnszone/{id}/export (the `DnsZonePublicExport` operationId) request.
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
 	DnsZonePublicExport(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetDnsZoneStatisticsEndpointStatistics Get DNS Query Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Statistics`
 	//
 	// Corresponds with GET /dnszone/{id}/statistics (the `GetDnsZoneStatisticsEndpointStatistics` operationId).
 	GetDnsZoneStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetDnsZoneStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicIssueWildcardCertificateWithBody Issue new wildcard certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12227,6 +12314,10 @@ type ClientInterface interface {
 
 	// DnsZonePublicIssueWildcardCertificate Issue new wildcard certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone/{zoneId}/certificate/issue (the `DnsZonePublicIssueWildcardCertificate` operationId).
@@ -12234,15 +12325,28 @@ type ClientInterface interface {
 
 	// DnsZonePublicImport Import DNS Records
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Corresponds with POST /dnszone/{zoneId}/import (the `DnsZonePublicImport` operationId).
 	DnsZonePublicImport(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicListDnsZoneRecords List DNS Zone Records
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Corresponds with GET /dnszone/{zoneId}/records (the `DnsZonePublicListDnsZoneRecords` operationId).
 	DnsZonePublicListDnsZoneRecords(ctx context.Context, zoneId int64, params *DnsZonePublicListDnsZoneRecordsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicAddRecordWithBody Add DNS Record
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12251,6 +12355,10 @@ type ClientInterface interface {
 
 	// DnsZonePublicAddRecord Add DNS Record
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /dnszone/{zoneId}/records (the `DnsZonePublicAddRecord` operationId).
@@ -12258,15 +12366,28 @@ type ClientInterface interface {
 
 	// TriggerDnsZoneRecordScanEndpointGetLatestScan Get the latest DNS record scan result for a DNS Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Corresponds with GET /dnszone/{zoneId}/records/scan (the `TriggerDnsZoneRecordScanEndpointGetLatestScan` operationId).
 	TriggerDnsZoneRecordScanEndpointGetLatestScan(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicDeleteRecord Delete DNS Record
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Corresponds with DELETE /dnszone/{zoneId}/records/{id} (the `DnsZonePublicDeleteRecord` operationId).
 	DnsZonePublicDeleteRecord(ctx context.Context, zoneId int64, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicUpdateRecordWithBody Update DNS Record
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12275,6 +12396,10 @@ type ClientInterface interface {
 
 	// DnsZonePublicUpdateRecord Update DNS Record
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /dnszone/{zoneId}/records/{id} (the `DnsZonePublicUpdateRecord` operationId).
@@ -12282,10 +12407,19 @@ type ClientInterface interface {
 
 	// LoadBalancerProfileEndpointGetLoadBalancers Get the list of Load Balancer profiles
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `LoadBalancer.Read`
+	// - `LoadBalancer.Update`
+	//
 	// Corresponds with GET /loadbalancer (the `LoadBalancerProfileEndpointGetLoadBalancers` operationId).
 	LoadBalancerProfileEndpointGetLoadBalancers(ctx context.Context, params *LoadBalancerProfileEndpointGetLoadBalancersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerProfileEndpointCreateLoadBalancerProfileWithBody Create a new Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12294,6 +12428,10 @@ type ClientInterface interface {
 
 	// LoadBalancerProfileEndpointCreateLoadBalancerProfile Create a new Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer (the `LoadBalancerProfileEndpointCreateLoadBalancerProfile` operationId).
@@ -12301,20 +12439,37 @@ type ClientInterface interface {
 
 	// LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics Get statistics roll-ups for all Load Balancers on the account
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
+	//
 	// Corresponds with GET /loadbalancer/statistics (the `LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics` operationId).
 	LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics(ctx context.Context, params *LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerProfileEndpointDeleteLoadBalancerProfile Delete a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Delete`
 	//
 	// Corresponds with DELETE /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointDeleteLoadBalancerProfile` operationId).
 	LoadBalancerProfileEndpointDeleteLoadBalancerProfile(ctx context.Context, loadBalancerId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerProfileEndpointGetLoadBalancer Get a Load Balancer profile
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `LoadBalancer.Read`
+	// - `LoadBalancer.Update`
+	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointGetLoadBalancer` operationId).
 	LoadBalancerProfileEndpointGetLoadBalancer(ctx context.Context, loadBalancerId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBody Update a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12323,12 +12478,20 @@ type ClientInterface interface {
 
 	// LoadBalancerProfileEndpointUpdateLoadBalancerProfile Update a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointUpdateLoadBalancerProfile` operationId).
 	LoadBalancerProfileEndpointUpdateLoadBalancerProfile(ctx context.Context, loadBalancerId int64, body LoadBalancerProfileEndpointUpdateLoadBalancerProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerOriginGroupEndpointAddOriginGroupWithBody Add a new origin group to a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12337,6 +12500,10 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginGroupEndpointAddOriginGroup Add a new origin group to a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup (the `LoadBalancerOriginGroupEndpointAddOriginGroup` operationId).
@@ -12344,10 +12511,18 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginGroupEndpointDeleteOriginGroup Delete an origin group from a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointDeleteOriginGroup` operationId).
 	LoadBalancerOriginGroupEndpointDeleteOriginGroup(ctx context.Context, loadBalancerId int64, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerOriginGroupEndpointUpdateOriginGroupWithBody Update an origin group in a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12356,12 +12531,20 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginGroupEndpointUpdateOriginGroup Update an origin group in a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointUpdateOriginGroup` operationId).
 	LoadBalancerOriginGroupEndpointUpdateOriginGroup(ctx context.Context, loadBalancerId int64, id int64, body LoadBalancerOriginGroupEndpointUpdateOriginGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerOriginEndpointAddOriginWithBody Add a new origin to an origin group
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12370,6 +12553,10 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginEndpointAddOrigin Add a new origin to an origin group
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin (the `LoadBalancerOriginEndpointAddOrigin` operationId).
@@ -12377,10 +12564,18 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginEndpointDeleteOrigin Delete an origin from an origin group
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointDeleteOrigin` operationId).
 	LoadBalancerOriginEndpointDeleteOrigin(ctx context.Context, loadBalancerId int64, originGroupId int64, originId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerOriginEndpointUpdateOriginWithBody Update an existing origin
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12389,6 +12584,10 @@ type ClientInterface interface {
 
 	// LoadBalancerOriginEndpointUpdateOrigin Update an existing origin
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointUpdateOrigin` operationId).
@@ -12396,25 +12595,46 @@ type ClientInterface interface {
 
 	// LoadBalancerStatisticsEndpointGetAttachedPullZones Get the pull zones attached to a Load Balancer
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
+	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId}/pullzones (the `LoadBalancerStatisticsEndpointGetAttachedPullZones` operationId).
 	LoadBalancerStatisticsEndpointGetAttachedPullZones(ctx context.Context, loadBalancerId int64, params *LoadBalancerStatisticsEndpointGetAttachedPullZonesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerStatisticsEndpointGetLoadBalancerStatistics Get Load Balancer statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
 	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId}/statistics (the `LoadBalancerStatisticsEndpointGetLoadBalancerStatistics` operationId).
 	LoadBalancerStatisticsEndpointGetLoadBalancerStatistics(ctx context.Context, loadBalancerId int64, params *LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LoadBalancerUsageEndpointGetLoadBalancerUsage Get current-period request usage and pricing for a Load Balancer
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
+	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId}/usage (the `LoadBalancerUsageEndpointGetLoadBalancerUsage` operationId).
 	LoadBalancerUsageEndpointGetLoadBalancerUsage(ctx context.Context, loadBalancerId int64, params *LoadBalancerUsageEndpointGetLoadBalancerUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicIndexAll List Pull Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone (the `PullZonePublicIndexAll` operationId).
 	PullZonePublicIndexAll(ctx context.Context, params *PullZonePublicIndexAllParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddWithBody Add Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12423,12 +12643,22 @@ type ClientInterface interface {
 
 	// PullZonePublicAdd Add Pull Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone (the `PullZonePublicAdd` operationId).
 	PullZonePublicAdd(ctx context.Context, body PullZonePublicAddJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicCheckAvailabilityWithBody Check the pull zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	// - `PullZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12437,12 +12667,22 @@ type ClientInterface interface {
 
 	// PullZonePublicCheckAvailability Check the pull zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	// - `PullZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/checkavailability (the `PullZonePublicCheckAvailability` operationId).
 	PullZonePublicCheckAvailability(ctx context.Context, body PullZonePublicCheckAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicCompleteExternalDnsCertificateWithBody Complete External DNS Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12451,12 +12691,20 @@ type ClientInterface interface {
 
 	// PullZonePublicCompleteExternalDnsCertificate Complete External DNS Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/completeExternalDnsCertificate (the `PullZonePublicCompleteExternalDnsCertificate` operationId).
 	PullZonePublicCompleteExternalDnsCertificate(ctx context.Context, body PullZonePublicCompleteExternalDnsCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicCompleteExternalHttpCertificateWithBody Complete External HTTP Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12465,6 +12713,10 @@ type ClientInterface interface {
 
 	// PullZonePublicCompleteExternalHttpCertificate Complete External HTTP Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/completeExternalHttpCertificate (the `PullZonePublicCompleteExternalHttpCertificate` operationId).
@@ -12472,15 +12724,28 @@ type ClientInterface interface {
 
 	// PullZonePublicCount Count Pull Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone/count (the `PullZonePublicCount` operationId).
 	PullZonePublicCount(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicLoadFreeCertificate Load Free Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone/loadFreeCertificate (the `PullZonePublicLoadFreeCertificate` operationId).
 	PullZonePublicLoadFreeCertificate(ctx context.Context, params *PullZonePublicLoadFreeCertificateParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRequestExternalDnsCertificateWithBody Request External DNS Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12489,12 +12754,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRequestExternalDnsCertificate Request External DNS Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/requestExternalDnsCertificate (the `PullZonePublicRequestExternalDnsCertificate` operationId).
 	PullZonePublicRequestExternalDnsCertificate(ctx context.Context, body PullZonePublicRequestExternalDnsCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRequestExternalHttpCertificateWithBody Request External HTTP Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12503,6 +12776,10 @@ type ClientInterface interface {
 
 	// PullZonePublicRequestExternalHttpCertificate Request External HTTP Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
@@ -12510,20 +12787,38 @@ type ClientInterface interface {
 
 	// ListPullZoneTagsEndpointListTags List Tags Across Pull Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
 	ListPullZoneTagsEndpointListTags(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicDelete Delete Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Delete`
 	//
 	// Corresponds with DELETE /pullzone/{id} (the `PullZonePublicDelete` operationId).
 	PullZonePublicDelete(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicIndex Get Pull Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone/{id} (the `PullZonePublicIndex` operationId).
 	PullZonePublicIndex(ctx context.Context, id int64, params *PullZonePublicIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicUpdatePullZoneWithBody Update Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12532,12 +12827,20 @@ type ClientInterface interface {
 
 	// PullZonePublicUpdatePullZone Update Pull Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id} (the `PullZonePublicUpdatePullZone` operationId).
 	PullZonePublicUpdatePullZone(ctx context.Context, id int64, body PullZonePublicUpdatePullZoneJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddAllowedReferrerWithBody Add Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12546,12 +12849,20 @@ type ClientInterface interface {
 
 	// PullZonePublicAddAllowedReferrer Add Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/addAllowedReferrer (the `PullZonePublicAddAllowedReferrer` operationId).
 	PullZonePublicAddAllowedReferrer(ctx context.Context, id int64, body PullZonePublicAddAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddBlockedIpWithBody Add Blocked IP
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12560,12 +12871,20 @@ type ClientInterface interface {
 
 	// PullZonePublicAddBlockedIp Add Blocked IP
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/addBlockedIp (the `PullZonePublicAddBlockedIp` operationId).
 	PullZonePublicAddBlockedIp(ctx context.Context, id int64, body PullZonePublicAddBlockedIpJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddBlockedReferrerWithBody Add Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12574,12 +12893,20 @@ type ClientInterface interface {
 
 	// PullZonePublicAddBlockedReferrer Add Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/addBlockedReferrer (the `PullZonePublicAddBlockedReferrer` operationId).
 	PullZonePublicAddBlockedReferrer(ctx context.Context, id int64, body PullZonePublicAddBlockedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddCertificateWithBody Add Custom Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12588,12 +12915,20 @@ type ClientInterface interface {
 
 	// PullZonePublicAddCertificate Add Custom Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/addCertificate (the `PullZonePublicAddCertificate` operationId).
 	PullZonePublicAddCertificate(ctx context.Context, id int64, body PullZonePublicAddCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddHostnameWithBody Add Custom Hostname
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12602,12 +12937,21 @@ type ClientInterface interface {
 
 	// PullZonePublicAddHostname Add Custom Hostname
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/addHostname (the `PullZonePublicAddHostname` operationId).
 	PullZonePublicAddHostname(ctx context.Context, id int64, body PullZonePublicAddHostnameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicPurgeCachePostByTagWithBody Purge Cache
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12616,12 +12960,21 @@ type ClientInterface interface {
 
 	// PullZonePublicPurgeCachePostByTag Purge Cache
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/purgeCache (the `PullZonePublicPurgeCachePostByTag` operationId).
 	PullZonePublicPurgeCachePostByTag(ctx context.Context, id int64, body PullZonePublicPurgeCachePostByTagJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRemoveAllowedReferrerWithBody Remove Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12630,12 +12983,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRemoveAllowedReferrer Remove Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/removeAllowedReferrer (the `PullZonePublicRemoveAllowedReferrer` operationId).
 	PullZonePublicRemoveAllowedReferrer(ctx context.Context, id int64, body PullZonePublicRemoveAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRemoveBlockedIpWithBody Remove Blocked IP
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12644,12 +13005,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRemoveBlockedIp Remove Blocked IP
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/removeBlockedIp (the `PullZonePublicRemoveBlockedIp` operationId).
 	PullZonePublicRemoveBlockedIp(ctx context.Context, id int64, body PullZonePublicRemoveBlockedIpJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRemoveBlockedReferrerWithBody Remove Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12658,12 +13027,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRemoveBlockedReferrer Remove Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/removeBlockedReferrer (the `PullZonePublicRemoveBlockedReferrer` operationId).
 	PullZonePublicRemoveBlockedReferrer(ctx context.Context, id int64, body PullZonePublicRemoveBlockedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRemoveCertificateWithBody Remove Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12672,12 +13049,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRemoveCertificate Remove Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with DELETE /pullzone/{id}/removeCertificate (the `PullZonePublicRemoveCertificate` operationId).
 	PullZonePublicRemoveCertificate(ctx context.Context, id int64, body PullZonePublicRemoveCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicRemoveHostnameWithBody Remove Custom Hostname
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12686,12 +13071,20 @@ type ClientInterface interface {
 
 	// PullZonePublicRemoveHostname Remove Custom Hostname
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with DELETE /pullzone/{id}/removeHostname (the `PullZonePublicRemoveHostname` operationId).
 	PullZonePublicRemoveHostname(ctx context.Context, id int64, body PullZonePublicRemoveHostnameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetSecurityKeyEndpointResetSecurityKeyWithBody Reset Token Key
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12700,12 +13093,20 @@ type ClientInterface interface {
 
 	// ResetSecurityKeyEndpointResetSecurityKey Reset Token Key
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/resetSecurityKey (the `ResetSecurityKeyEndpointResetSecurityKey` operationId).
 	ResetSecurityKeyEndpointResetSecurityKey(ctx context.Context, id int64, body ResetSecurityKeyEndpointResetSecurityKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicSetForceSSLWithBody Set Force SSL
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12714,6 +13115,10 @@ type ClientInterface interface {
 
 	// PullZonePublicSetForceSSL Set Force SSL
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
@@ -12721,15 +13126,28 @@ type ClientInterface interface {
 
 	// RemovePullZoneTagsEndpointRemoveTags Remove Pull Zone Tags
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
 	RemovePullZoneTagsEndpointRemoveTags(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPullZoneTagsEndpointGetTags List Pull Zone Tags
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
 	GetPullZoneTagsEndpointGetTags(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddPullZoneTagsEndpointAddTagsWithBody Add Pull Zone Tags
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12738,12 +13156,20 @@ type ClientInterface interface {
 
 	// AddPullZoneTagsEndpointAddTags Add Pull Zone Tags
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
 	AddPullZoneTagsEndpointAddTags(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicUpdatePrivateKeyTypeWithBody Change hostname private key type
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12752,12 +13178,20 @@ type ClientInterface interface {
 
 	// PullZonePublicUpdatePrivateKeyType Change hostname private key type
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{id}/updatePrivateKeyType (the `PullZonePublicUpdatePrivateKeyType` operationId).
 	PullZonePublicUpdatePrivateKeyType(ctx context.Context, id int32, body PullZonePublicUpdatePrivateKeyTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicAddEdgeRuleWithBody Add/Update Edge Rule
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12766,6 +13200,10 @@ type ClientInterface interface {
 
 	// PullZonePublicAddEdgeRule Add/Update Edge Rule
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{pullZoneId}/edgerules/addOrUpdate (the `PullZonePublicAddEdgeRule` operationId).
@@ -12773,10 +13211,18 @@ type ClientInterface interface {
 
 	// PullZonePublicDeleteEdgeRule Delete Edge Rule
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Corresponds with DELETE /pullzone/{pullZoneId}/edgerules/{edgeRuleId} (the `PullZonePublicDeleteEdgeRule` operationId).
 	PullZonePublicDeleteEdgeRule(ctx context.Context, pullZoneId int64, edgeRuleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PullZonePublicSetEdgeRuleEnabledWithBody Set Edge Rule Enabled
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12785,6 +13231,10 @@ type ClientInterface interface {
 
 	// PullZonePublicSetEdgeRuleEnabled Set Edge Rule Enabled
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled (the `PullZonePublicSetEdgeRuleEnabled` operationId).
@@ -12792,20 +13242,37 @@ type ClientInterface interface {
 
 	// GetOptimizerStatisticsEndpointGetOptimizerStatistics Get optimizer statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Corresponds with GET /pullzone/{pullZoneId}/optimizer/statistics (the `GetOptimizerStatisticsEndpointGetOptimizerStatistics` operationId).
 	GetOptimizerStatisticsEndpointGetOptimizerStatistics(ctx context.Context, pullZoneId int64, params *GetOptimizerStatisticsEndpointGetOptimizerStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics Get Origin Shield Queue Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
 	//
 	// Corresponds with GET /pullzone/{pullZoneId}/originshield/queuestatistics (the `GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics` operationId).
 	GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics(ctx context.Context, pullZoneId int64, params *GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSafeHopStatisticsEndpointGetSafeHopStatistics Get SafeHop Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Corresponds with GET /pullzone/{pullZoneId}/safehop/statistics (the `GetSafeHopStatisticsEndpointGetSafeHopStatistics` operationId).
 	GetSafeHopStatisticsEndpointGetSafeHopStatistics(ctx context.Context, pullZoneId int64, params *GetSafeHopStatisticsEndpointGetSafeHopStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PurgePublicIndexPost Purge URL
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
 	//
 	// Corresponds with POST /purge (the `PurgePublicIndexPost` operationId).
 	PurgePublicIndexPost(ctx context.Context, params *PurgePublicIndexPostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12822,15 +13289,28 @@ type ClientInterface interface {
 
 	// StatisticsPublicGetStatistics Get Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Corresponds with GET /statistics (the `StatisticsPublicGetStatistics` operationId).
 	StatisticsPublicGetStatistics(ctx context.Context, params *StatisticsPublicGetStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicIndexAll List Storage Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	//
 	// Corresponds with GET /storagezone (the `StorageZonePublicIndexAll` operationId).
 	StorageZonePublicIndexAll(ctx context.Context, params *StorageZonePublicIndexAllParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicAddWithBody Add Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12839,6 +13319,10 @@ type ClientInterface interface {
 
 	// StorageZonePublicAdd Add Storage Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Create`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /storagezone (the `StorageZonePublicAdd` operationId).
@@ -12846,12 +13330,24 @@ type ClientInterface interface {
 
 	// StorageZonePublicCheckAvailabilityWithBody Check the storage zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	// - `StorageZone.Create`
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /storagezone/checkavailability (the `StorageZonePublicCheckAvailability` operationId).
 	StorageZonePublicCheckAvailabilityWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicCheckAvailability Check the storage zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	// - `StorageZone.Create`
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12865,20 +13361,37 @@ type ClientInterface interface {
 
 	// StorageZonePublicResetReadOnlyPassword Reset Read-Only Password
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
+	//
 	// Corresponds with POST /storagezone/resetReadOnlyPassword (the `StorageZonePublicResetReadOnlyPassword` operationId).
 	StorageZonePublicResetReadOnlyPassword(ctx context.Context, params *StorageZonePublicResetReadOnlyPasswordParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicDelete Delete Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Delete`
 	//
 	// Corresponds with DELETE /storagezone/{id} (the `StorageZonePublicDelete` operationId).
 	StorageZonePublicDelete(ctx context.Context, id int64, params *StorageZonePublicDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicIndex Get Storage Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	//
 	// Corresponds with GET /storagezone/{id} (the `StorageZonePublicIndex` operationId).
 	StorageZonePublicIndex(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StorageZonePublicUpdateWithBody Update Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12887,6 +13400,10 @@ type ClientInterface interface {
 
 	// StorageZonePublicUpdate Update Storage Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /storagezone/{id} (the `StorageZonePublicUpdate` operationId).
@@ -12894,20 +13411,36 @@ type ClientInterface interface {
 
 	// StorageZonePublicResetPassword Reset Password
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
+	//
 	// Corresponds with POST /storagezone/{id}/resetPassword (the `StorageZonePublicResetPassword` operationId).
 	StorageZonePublicResetPassword(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetStoragezoneStatisticsEndpointStorageZoneStatistics Get Storage Zone Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Statistics`
 	//
 	// Corresponds with GET /storagezone/{id}/statistics (the `GetStoragezoneStatisticsEndpointStorageZoneStatistics` operationId).
 	GetStoragezoneStatisticsEndpointStorageZoneStatistics(ctx context.Context, id int64, params *GetStoragezoneStatisticsEndpointStorageZoneStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics Get Storage Zone Egress Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Statistics`
+	//
 	// Corresponds with GET /storagezone/{id}/statistics/egress (the `GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics` operationId).
 	GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics(ctx context.Context, id int64, params *GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetUserAuditLogEndpointGetUserAuditLog performs a GET /user/audit/{date} (the `GetUserAuditLogEndpointGetUserAuditLog` operationId) request.
+	//
+	// Scoped API key permission:
+	//
+	// - `AuditLog.Read`
 	GetUserAuditLogEndpointGetUserAuditLog(ctx context.Context, date time.Time, params *GetUserAuditLogEndpointGetUserAuditLogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CloseAccountEndpointCloseAccountWithBody Close the account
@@ -12930,15 +13463,28 @@ type ClientInterface interface {
 
 	// GetPriceEstimationEndpointGetPriceEstimation Get active price for a resource and optionally cost estimate if usage amount provided
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Corresponds with GET /v1/pricing/{source}/{resourceId} (the `GetPriceEstimationEndpointGetPriceEstimation` operationId).
 	GetPriceEstimationEndpointGetPriceEstimation(ctx context.Context, source PricingEstimationSource, resourceId int64, params *GetPriceEstimationEndpointGetPriceEstimationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListVideoLibrariesEndpointListVideoLibraries List Video Libraries
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `VideoLibrary.Read`
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with GET /videolibrary (the `ListVideoLibrariesEndpointListVideoLibraries` operationId).
 	ListVideoLibrariesEndpointListVideoLibraries(ctx context.Context, params *ListVideoLibrariesEndpointListVideoLibrariesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddVideoLibraryEndpointAddVideoLibraryWithBody Add Video Library
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Create`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12946,6 +13492,10 @@ type ClientInterface interface {
 	AddVideoLibraryEndpointAddVideoLibraryWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddVideoLibraryEndpointAddVideoLibrary Add Video Library
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Create`
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12959,15 +13509,28 @@ type ClientInterface interface {
 
 	// DeleteVideoLibraryEndpointDeleteVideoLibrary Delete Video Library
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Delete`
+	//
 	// Corresponds with DELETE /videolibrary/{id} (the `DeleteVideoLibraryEndpointDeleteVideoLibrary` operationId).
 	DeleteVideoLibraryEndpointDeleteVideoLibrary(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetVideoLibraryEndpointGetVideoLibrary Get Video Library
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `VideoLibrary.Read`
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with GET /videolibrary/{id} (the `GetVideoLibraryEndpointGetVideoLibrary` operationId).
 	GetVideoLibraryEndpointGetVideoLibrary(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateVideoLibraryEndpointUpdateVideoLibraryWithBody Update Video Library
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12976,12 +13539,20 @@ type ClientInterface interface {
 
 	// UpdateVideoLibraryEndpointUpdateVideoLibrary Update Video Library
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /videolibrary/{id} (the `UpdateVideoLibraryEndpointUpdateVideoLibrary` operationId).
 	UpdateVideoLibraryEndpointUpdateVideoLibrary(ctx context.Context, id int64, body UpdateVideoLibraryEndpointUpdateVideoLibraryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddAllowedReferrerEndpointAddAllowedReferrerWithBody Add Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12990,12 +13561,20 @@ type ClientInterface interface {
 
 	// AddAllowedReferrerEndpointAddAllowedReferrer Add Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /videolibrary/{id}/addAllowedReferrer (the `AddAllowedReferrerEndpointAddAllowedReferrer` operationId).
 	AddAllowedReferrerEndpointAddAllowedReferrer(ctx context.Context, id int64, body AddAllowedReferrerEndpointAddAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddBlockedReferrerEndpointAddBlockedReferrerWithBody Add Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -13004,6 +13583,10 @@ type ClientInterface interface {
 
 	// AddBlockedReferrerEndpointAddBlockedReferrer Add Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /videolibrary/{id}/addBlockedReferrer (the `AddBlockedReferrerEndpointAddBlockedReferrer` operationId).
@@ -13011,35 +13594,63 @@ type ClientInterface interface {
 
 	// GetDrmStatisticsEndpointStatistics Get Video Library DRM Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Statistics`
+	//
 	// Corresponds with GET /videolibrary/{id}/drm/statistics (the `GetDrmStatisticsEndpointStatistics` operationId).
 	GetDrmStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetDrmStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey Reset Live Auto Create Stream Key
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Corresponds with POST /videolibrary/{id}/live/resetAutoCreateStreamKey (the `ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey` operationId).
 	ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteLiveThumbnailEndpointDeleteThumbnail Delete Live Thumbnail
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with DELETE /videolibrary/{id}/live/thumbnail (the `DeleteLiveThumbnailEndpointDeleteThumbnail` operationId).
 	DeleteLiveThumbnailEndpointDeleteThumbnail(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddLiveThumbnailEndpointAddThumbnail Add Live Thumbnail
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Corresponds with PUT /videolibrary/{id}/live/thumbnail (the `AddLiveThumbnailEndpointAddThumbnail` operationId).
 	AddLiveThumbnailEndpointAddThumbnail(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteLiveWatermarkEndpointDeleteWatermark Delete Live Watermark
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with DELETE /videolibrary/{id}/live/watermark (the `DeleteLiveWatermarkEndpointDeleteWatermark` operationId).
 	DeleteLiveWatermarkEndpointDeleteWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddLiveWatermarkEndpointAddWatermark Add Live Watermark
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with PUT /videolibrary/{id}/live/watermark (the `AddLiveWatermarkEndpointAddWatermark` operationId).
 	AddLiveWatermarkEndpointAddWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBody Remove Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -13048,12 +13659,20 @@ type ClientInterface interface {
 
 	// RemoveAllowedReferrerEndpointRemoveAllowedReferrer Remove Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /videolibrary/{id}/removeAllowedReferrer (the `RemoveAllowedReferrerEndpointRemoveAllowedReferrer` operationId).
 	RemoveAllowedReferrerEndpointRemoveAllowedReferrer(ctx context.Context, id int64, body RemoveAllowedReferrerEndpointRemoveAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBody Remove Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -13062,6 +13681,10 @@ type ClientInterface interface {
 
 	// RemoveBlockedReferrerEndpointRemoveBlockedReferrer Remove Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /videolibrary/{id}/removeBlockedReferrer (the `RemoveBlockedReferrerEndpointRemoveBlockedReferrer` operationId).
@@ -13069,30 +13692,54 @@ type ClientInterface interface {
 
 	// ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey Reset API Key
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with POST /videolibrary/{id}/resetApiKey (the `ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey` operationId).
 	ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey Reset Read Only API Key
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Corresponds with POST /videolibrary/{id}/resetReadOnlyApiKey (the `ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey` operationId).
 	ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret Reset Webhook Signing Secret
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with POST /videolibrary/{id}/resetWebhookSigningSecret (the `ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret` operationId).
 	ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTranscribingStatisticsEndpointStatistics Get Video Library Transcribing Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Statistics`
 	//
 	// Corresponds with GET /videolibrary/{id}/transcribing/statistics (the `GetTranscribingStatisticsEndpointStatistics` operationId).
 	GetTranscribingStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetTranscribingStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteWatermarkEndpointDeleteWatermark Delete Watermark
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Corresponds with DELETE /videolibrary/{id}/watermark (the `DeleteWatermarkEndpointDeleteWatermark` operationId).
 	DeleteWatermarkEndpointDeleteWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddWatermarkEndpointAddWatermark Add Watermark
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Corresponds with PUT /videolibrary/{id}/watermark (the `AddWatermarkEndpointAddWatermark` operationId).
 	AddWatermarkEndpointAddWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -13115,7 +13762,11 @@ func (c *Client) ApiKeyPublicGetApiKeysByAccountEndpoint(ctx context.Context, pa
 
 // GetBillingDetailsEndpointGetBillingDetails Get Billing Details
 //
-// Get the billing status details.
+// # Get the billing status details
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Corresponds with GET /billing (the `GetBillingDetailsEndpointGetBillingDetails` operationId).
 func (c *Client) GetBillingDetailsEndpointGetBillingDetails(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13132,6 +13783,10 @@ func (c *Client) GetBillingDetailsEndpointGetBillingDetails(ctx context.Context,
 
 // GetAffiliateDetailsEndpointAffiliateDetails Get affiliate details
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Corresponds with GET /billing/affiliate (the `GetAffiliateDetailsEndpointAffiliateDetails` operationId).
 func (c *Client) GetAffiliateDetailsEndpointAffiliateDetails(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAffiliateDetailsEndpointAffiliateDetailsRequest(c.Server)
@@ -13146,6 +13801,10 @@ func (c *Client) GetAffiliateDetailsEndpointAffiliateDetails(ctx context.Context
 }
 
 // DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf Download Payment Request Invoice PDF
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Corresponds with GET /billing/payment-request-invoice/{id}/pdf (the `DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf` operationId).
 func (c *Client) DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdf(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13162,6 +13821,10 @@ func (c *Client) DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestI
 
 // GetPaymentRequestsEndpointGetPaymentRequests Get Pending Payment Requests
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Corresponds with GET /billing/payment-requests (the `GetPaymentRequestsEndpointGetPaymentRequests` operationId).
 func (c *Client) GetPaymentRequestsEndpointGetPaymentRequests(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPaymentRequestsEndpointGetPaymentRequestsRequest(c.Server)
@@ -13177,6 +13840,10 @@ func (c *Client) GetPaymentRequestsEndpointGetPaymentRequests(ctx context.Contex
 
 // GetBillingSummaryEndpointGetSummaryEndpoint Get Billing Summary
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Corresponds with GET /billing/summary (the `GetBillingSummaryEndpointGetSummaryEndpoint` operationId).
 func (c *Client) GetBillingSummaryEndpointGetSummaryEndpoint(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetBillingSummaryEndpointGetSummaryEndpointRequest(c.Server)
@@ -13191,6 +13858,10 @@ func (c *Client) GetBillingSummaryEndpointGetSummaryEndpoint(ctx context.Context
 }
 
 // BillingSummaryPublicGetBillingSummaryPdf Get Billing Summary Document
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Corresponds with GET /billing/summary/{billingRecordId}/pdf (the `BillingSummaryPublicGetBillingSummaryPdf` operationId).
 func (c *Client) BillingSummaryPublicGetBillingSummaryPdf(ctx context.Context, billingRecordId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13222,6 +13893,11 @@ func (c *Client) CountriesPublicGetCountryList(ctx context.Context, reqEditors .
 
 // DnsZonePublicIndex List DNS Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Corresponds with GET /dnszone (the `DnsZonePublicIndex` operationId).
 func (c *Client) DnsZonePublicIndex(ctx context.Context, params *DnsZonePublicIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicIndexRequest(c.Server, params)
@@ -13236,6 +13912,10 @@ func (c *Client) DnsZonePublicIndex(ctx context.Context, params *DnsZonePublicIn
 }
 
 // DnsZonePublicAddWithBody Add DNS Zone
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13254,6 +13934,10 @@ func (c *Client) DnsZonePublicAddWithBody(ctx context.Context, contentType strin
 
 // DnsZonePublicAdd Add DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone (the `DnsZonePublicAdd` operationId).
@@ -13270,6 +13954,12 @@ func (c *Client) DnsZonePublicAdd(ctx context.Context, body DnsZonePublicAddJSON
 }
 
 // DnsZonePublicCheckAvailabilityWithBody Check the DNS zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13288,6 +13978,12 @@ func (c *Client) DnsZonePublicCheckAvailabilityWithBody(ctx context.Context, con
 
 // DnsZonePublicCheckAvailability Check the DNS zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone/checkavailability (the `DnsZonePublicCheckAvailability` operationId).
@@ -13304,6 +14000,11 @@ func (c *Client) DnsZonePublicCheckAvailability(ctx context.Context, body DnsZon
 }
 
 // TriggerDnsZoneRecordScanEndpointTriggerScanWithBody Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Update`
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13322,6 +14023,11 @@ func (c *Client) TriggerDnsZoneRecordScanEndpointTriggerScanWithBody(ctx context
 
 // TriggerDnsZoneRecordScanEndpointTriggerScan Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Update`
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
@@ -13339,6 +14045,10 @@ func (c *Client) TriggerDnsZoneRecordScanEndpointTriggerScan(ctx context.Context
 
 // DnsZonePublicDelete Delete DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Delete`
+//
 // Corresponds with DELETE /dnszone/{id} (the `DnsZonePublicDelete` operationId).
 func (c *Client) DnsZonePublicDelete(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicDeleteRequest(c.Server, id)
@@ -13354,6 +14064,11 @@ func (c *Client) DnsZonePublicDelete(ctx context.Context, id int64, reqEditors .
 
 // DnsZonePublicIndex2 Get DNS Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Corresponds with GET /dnszone/{id} (the `DnsZonePublicIndex2` operationId).
 func (c *Client) DnsZonePublicIndex2(ctx context.Context, id int64, params *DnsZonePublicIndex2Params, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicIndex2Request(c.Server, id, params)
@@ -13368,6 +14083,10 @@ func (c *Client) DnsZonePublicIndex2(ctx context.Context, id int64, params *DnsZ
 }
 
 // DnsZonePublicUpdateWithBody Update DNS Zones
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13386,6 +14105,10 @@ func (c *Client) DnsZonePublicUpdateWithBody(ctx context.Context, id int64, cont
 
 // DnsZonePublicUpdate Update DNS Zones
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone/{id} (the `DnsZonePublicUpdate` operationId).
@@ -13403,6 +14126,10 @@ func (c *Client) DnsZonePublicUpdate(ctx context.Context, id int64, body DnsZone
 
 // ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone Disable DNSSEC on a DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Corresponds with DELETE /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone` operationId).
 func (c *Client) ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneRequest(c.Server, id)
@@ -13418,6 +14145,10 @@ func (c *Client) ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZone(ctx context.Con
 
 // ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone Enable DNSSEC on a DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Corresponds with POST /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone` operationId).
 func (c *Client) ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneRequest(c.Server, id)
@@ -13432,6 +14163,11 @@ func (c *Client) ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone(ctx context.Cont
 }
 
 // DnsZonePublicExport performs a GET /dnszone/{id}/export (the `DnsZonePublicExport` operationId) request.
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
 func (c *Client) DnsZonePublicExport(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicExportRequest(c.Server, id)
 	if err != nil {
@@ -13445,6 +14181,10 @@ func (c *Client) DnsZonePublicExport(ctx context.Context, id int64, reqEditors .
 }
 
 // GetDnsZoneStatisticsEndpointStatistics Get DNS Query Statistics
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Statistics`
 //
 // Corresponds with GET /dnszone/{id}/statistics (the `GetDnsZoneStatisticsEndpointStatistics` operationId).
 func (c *Client) GetDnsZoneStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetDnsZoneStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13460,6 +14200,10 @@ func (c *Client) GetDnsZoneStatisticsEndpointStatistics(ctx context.Context, id 
 }
 
 // DnsZonePublicIssueWildcardCertificateWithBody Issue new wildcard certificate
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13478,6 +14222,10 @@ func (c *Client) DnsZonePublicIssueWildcardCertificateWithBody(ctx context.Conte
 
 // DnsZonePublicIssueWildcardCertificate Issue new wildcard certificate
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone/{zoneId}/certificate/issue (the `DnsZonePublicIssueWildcardCertificate` operationId).
@@ -13495,6 +14243,10 @@ func (c *Client) DnsZonePublicIssueWildcardCertificate(ctx context.Context, zone
 
 // DnsZonePublicImport Import DNS Records
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Corresponds with POST /dnszone/{zoneId}/import (the `DnsZonePublicImport` operationId).
 func (c *Client) DnsZonePublicImport(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicImportRequest(c.Server, zoneId)
@@ -13510,6 +14262,11 @@ func (c *Client) DnsZonePublicImport(ctx context.Context, zoneId int64, reqEdito
 
 // DnsZonePublicListDnsZoneRecords List DNS Zone Records
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Corresponds with GET /dnszone/{zoneId}/records (the `DnsZonePublicListDnsZoneRecords` operationId).
 func (c *Client) DnsZonePublicListDnsZoneRecords(ctx context.Context, zoneId int64, params *DnsZonePublicListDnsZoneRecordsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicListDnsZoneRecordsRequest(c.Server, zoneId, params)
@@ -13524,6 +14281,10 @@ func (c *Client) DnsZonePublicListDnsZoneRecords(ctx context.Context, zoneId int
 }
 
 // DnsZonePublicAddRecordWithBody Add DNS Record
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13542,6 +14303,10 @@ func (c *Client) DnsZonePublicAddRecordWithBody(ctx context.Context, zoneId int6
 
 // DnsZonePublicAddRecord Add DNS Record
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /dnszone/{zoneId}/records (the `DnsZonePublicAddRecord` operationId).
@@ -13559,6 +14324,11 @@ func (c *Client) DnsZonePublicAddRecord(ctx context.Context, zoneId int64, body 
 
 // TriggerDnsZoneRecordScanEndpointGetLatestScan Get the latest DNS record scan result for a DNS Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Corresponds with GET /dnszone/{zoneId}/records/scan (the `TriggerDnsZoneRecordScanEndpointGetLatestScan` operationId).
 func (c *Client) TriggerDnsZoneRecordScanEndpointGetLatestScan(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTriggerDnsZoneRecordScanEndpointGetLatestScanRequest(c.Server, zoneId)
@@ -13574,6 +14344,10 @@ func (c *Client) TriggerDnsZoneRecordScanEndpointGetLatestScan(ctx context.Conte
 
 // DnsZonePublicDeleteRecord Delete DNS Record
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Corresponds with DELETE /dnszone/{zoneId}/records/{id} (the `DnsZonePublicDeleteRecord` operationId).
 func (c *Client) DnsZonePublicDeleteRecord(ctx context.Context, zoneId int64, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDnsZonePublicDeleteRecordRequest(c.Server, zoneId, id)
@@ -13588,6 +14362,10 @@ func (c *Client) DnsZonePublicDeleteRecord(ctx context.Context, zoneId int64, id
 }
 
 // DnsZonePublicUpdateRecordWithBody Update DNS Record
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13606,6 +14384,10 @@ func (c *Client) DnsZonePublicUpdateRecordWithBody(ctx context.Context, zoneId i
 
 // DnsZonePublicUpdateRecord Update DNS Record
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /dnszone/{zoneId}/records/{id} (the `DnsZonePublicUpdateRecord` operationId).
@@ -13623,6 +14405,11 @@ func (c *Client) DnsZonePublicUpdateRecord(ctx context.Context, zoneId int64, id
 
 // LoadBalancerProfileEndpointGetLoadBalancers Get the list of Load Balancer profiles
 //
+// Scoped API key permissions (any one of):
+//
+// - `LoadBalancer.Read`
+// - `LoadBalancer.Update`
+//
 // Corresponds with GET /loadbalancer (the `LoadBalancerProfileEndpointGetLoadBalancers` operationId).
 func (c *Client) LoadBalancerProfileEndpointGetLoadBalancers(ctx context.Context, params *LoadBalancerProfileEndpointGetLoadBalancersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerProfileEndpointGetLoadBalancersRequest(c.Server, params)
@@ -13637,6 +14424,10 @@ func (c *Client) LoadBalancerProfileEndpointGetLoadBalancers(ctx context.Context
 }
 
 // LoadBalancerProfileEndpointCreateLoadBalancerProfileWithBody Create a new Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13655,6 +14446,10 @@ func (c *Client) LoadBalancerProfileEndpointCreateLoadBalancerProfileWithBody(ct
 
 // LoadBalancerProfileEndpointCreateLoadBalancerProfile Create a new Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer (the `LoadBalancerProfileEndpointCreateLoadBalancerProfile` operationId).
@@ -13672,6 +14467,10 @@ func (c *Client) LoadBalancerProfileEndpointCreateLoadBalancerProfile(ctx contex
 
 // LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics Get statistics roll-ups for all Load Balancers on the account
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
+//
 // Corresponds with GET /loadbalancer/statistics (the `LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics` operationId).
 func (c *Client) LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics(ctx context.Context, params *LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsRequest(c.Server, params)
@@ -13686,6 +14485,10 @@ func (c *Client) LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatistics(
 }
 
 // LoadBalancerProfileEndpointDeleteLoadBalancerProfile Delete a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Delete`
 //
 // Corresponds with DELETE /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointDeleteLoadBalancerProfile` operationId).
 func (c *Client) LoadBalancerProfileEndpointDeleteLoadBalancerProfile(ctx context.Context, loadBalancerId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13702,6 +14505,11 @@ func (c *Client) LoadBalancerProfileEndpointDeleteLoadBalancerProfile(ctx contex
 
 // LoadBalancerProfileEndpointGetLoadBalancer Get a Load Balancer profile
 //
+// Scoped API key permissions (any one of):
+//
+// - `LoadBalancer.Read`
+// - `LoadBalancer.Update`
+//
 // Corresponds with GET /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointGetLoadBalancer` operationId).
 func (c *Client) LoadBalancerProfileEndpointGetLoadBalancer(ctx context.Context, loadBalancerId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerProfileEndpointGetLoadBalancerRequest(c.Server, loadBalancerId)
@@ -13716,6 +14524,10 @@ func (c *Client) LoadBalancerProfileEndpointGetLoadBalancer(ctx context.Context,
 }
 
 // LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBody Update a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13734,6 +14546,10 @@ func (c *Client) LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBody(ct
 
 // LoadBalancerProfileEndpointUpdateLoadBalancerProfile Update a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointUpdateLoadBalancerProfile` operationId).
@@ -13750,6 +14566,10 @@ func (c *Client) LoadBalancerProfileEndpointUpdateLoadBalancerProfile(ctx contex
 }
 
 // LoadBalancerOriginGroupEndpointAddOriginGroupWithBody Add a new origin group to a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13768,6 +14588,10 @@ func (c *Client) LoadBalancerOriginGroupEndpointAddOriginGroupWithBody(ctx conte
 
 // LoadBalancerOriginGroupEndpointAddOriginGroup Add a new origin group to a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup (the `LoadBalancerOriginGroupEndpointAddOriginGroup` operationId).
@@ -13785,6 +14609,10 @@ func (c *Client) LoadBalancerOriginGroupEndpointAddOriginGroup(ctx context.Conte
 
 // LoadBalancerOriginGroupEndpointDeleteOriginGroup Delete an origin group from a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointDeleteOriginGroup` operationId).
 func (c *Client) LoadBalancerOriginGroupEndpointDeleteOriginGroup(ctx context.Context, loadBalancerId int64, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerOriginGroupEndpointDeleteOriginGroupRequest(c.Server, loadBalancerId, id)
@@ -13799,6 +14627,10 @@ func (c *Client) LoadBalancerOriginGroupEndpointDeleteOriginGroup(ctx context.Co
 }
 
 // LoadBalancerOriginGroupEndpointUpdateOriginGroupWithBody Update an origin group in a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13817,6 +14649,10 @@ func (c *Client) LoadBalancerOriginGroupEndpointUpdateOriginGroupWithBody(ctx co
 
 // LoadBalancerOriginGroupEndpointUpdateOriginGroup Update an origin group in a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointUpdateOriginGroup` operationId).
@@ -13833,6 +14669,10 @@ func (c *Client) LoadBalancerOriginGroupEndpointUpdateOriginGroup(ctx context.Co
 }
 
 // LoadBalancerOriginEndpointAddOriginWithBody Add a new origin to an origin group
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13851,6 +14691,10 @@ func (c *Client) LoadBalancerOriginEndpointAddOriginWithBody(ctx context.Context
 
 // LoadBalancerOriginEndpointAddOrigin Add a new origin to an origin group
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin (the `LoadBalancerOriginEndpointAddOrigin` operationId).
@@ -13868,6 +14712,10 @@ func (c *Client) LoadBalancerOriginEndpointAddOrigin(ctx context.Context, loadBa
 
 // LoadBalancerOriginEndpointDeleteOrigin Delete an origin from an origin group
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointDeleteOrigin` operationId).
 func (c *Client) LoadBalancerOriginEndpointDeleteOrigin(ctx context.Context, loadBalancerId int64, originGroupId int64, originId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerOriginEndpointDeleteOriginRequest(c.Server, loadBalancerId, originGroupId, originId)
@@ -13882,6 +14730,10 @@ func (c *Client) LoadBalancerOriginEndpointDeleteOrigin(ctx context.Context, loa
 }
 
 // LoadBalancerOriginEndpointUpdateOriginWithBody Update an existing origin
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13900,6 +14752,10 @@ func (c *Client) LoadBalancerOriginEndpointUpdateOriginWithBody(ctx context.Cont
 
 // LoadBalancerOriginEndpointUpdateOrigin Update an existing origin
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointUpdateOrigin` operationId).
@@ -13917,6 +14773,10 @@ func (c *Client) LoadBalancerOriginEndpointUpdateOrigin(ctx context.Context, loa
 
 // LoadBalancerStatisticsEndpointGetAttachedPullZones Get the pull zones attached to a Load Balancer
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
+//
 // Corresponds with GET /loadbalancer/{loadBalancerId}/pullzones (the `LoadBalancerStatisticsEndpointGetAttachedPullZones` operationId).
 func (c *Client) LoadBalancerStatisticsEndpointGetAttachedPullZones(ctx context.Context, loadBalancerId int64, params *LoadBalancerStatisticsEndpointGetAttachedPullZonesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerStatisticsEndpointGetAttachedPullZonesRequest(c.Server, loadBalancerId, params)
@@ -13931,6 +14791,10 @@ func (c *Client) LoadBalancerStatisticsEndpointGetAttachedPullZones(ctx context.
 }
 
 // LoadBalancerStatisticsEndpointGetLoadBalancerStatistics Get Load Balancer statistics
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
 //
 // Corresponds with GET /loadbalancer/{loadBalancerId}/statistics (the `LoadBalancerStatisticsEndpointGetLoadBalancerStatistics` operationId).
 func (c *Client) LoadBalancerStatisticsEndpointGetLoadBalancerStatistics(ctx context.Context, loadBalancerId int64, params *LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13947,6 +14811,10 @@ func (c *Client) LoadBalancerStatisticsEndpointGetLoadBalancerStatistics(ctx con
 
 // LoadBalancerUsageEndpointGetLoadBalancerUsage Get current-period request usage and pricing for a Load Balancer
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
+//
 // Corresponds with GET /loadbalancer/{loadBalancerId}/usage (the `LoadBalancerUsageEndpointGetLoadBalancerUsage` operationId).
 func (c *Client) LoadBalancerUsageEndpointGetLoadBalancerUsage(ctx context.Context, loadBalancerId int64, params *LoadBalancerUsageEndpointGetLoadBalancerUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLoadBalancerUsageEndpointGetLoadBalancerUsageRequest(c.Server, loadBalancerId, params)
@@ -13962,6 +14830,11 @@ func (c *Client) LoadBalancerUsageEndpointGetLoadBalancerUsage(ctx context.Conte
 
 // PullZonePublicIndexAll List Pull Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone (the `PullZonePublicIndexAll` operationId).
 func (c *Client) PullZonePublicIndexAll(ctx context.Context, params *PullZonePublicIndexAllParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicIndexAllRequest(c.Server, params)
@@ -13976,6 +14849,10 @@ func (c *Client) PullZonePublicIndexAll(ctx context.Context, params *PullZonePub
 }
 
 // PullZonePublicAddWithBody Add Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -13994,6 +14871,10 @@ func (c *Client) PullZonePublicAddWithBody(ctx context.Context, contentType stri
 
 // PullZonePublicAdd Add Pull Zone
 //
+// Scoped API key permission:
+//
+// - `PullZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone (the `PullZonePublicAdd` operationId).
@@ -14010,6 +14891,12 @@ func (c *Client) PullZonePublicAdd(ctx context.Context, body PullZonePublicAddJS
 }
 
 // PullZonePublicCheckAvailabilityWithBody Check the pull zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+// - `PullZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14028,6 +14915,12 @@ func (c *Client) PullZonePublicCheckAvailabilityWithBody(ctx context.Context, co
 
 // PullZonePublicCheckAvailability Check the pull zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+// - `PullZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/checkavailability (the `PullZonePublicCheckAvailability` operationId).
@@ -14044,6 +14937,10 @@ func (c *Client) PullZonePublicCheckAvailability(ctx context.Context, body PullZ
 }
 
 // PullZonePublicCompleteExternalDnsCertificateWithBody Complete External DNS Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14062,6 +14959,10 @@ func (c *Client) PullZonePublicCompleteExternalDnsCertificateWithBody(ctx contex
 
 // PullZonePublicCompleteExternalDnsCertificate Complete External DNS Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/completeExternalDnsCertificate (the `PullZonePublicCompleteExternalDnsCertificate` operationId).
@@ -14078,6 +14979,10 @@ func (c *Client) PullZonePublicCompleteExternalDnsCertificate(ctx context.Contex
 }
 
 // PullZonePublicCompleteExternalHttpCertificateWithBody Complete External HTTP Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14096,6 +15001,10 @@ func (c *Client) PullZonePublicCompleteExternalHttpCertificateWithBody(ctx conte
 
 // PullZonePublicCompleteExternalHttpCertificate Complete External HTTP Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/completeExternalHttpCertificate (the `PullZonePublicCompleteExternalHttpCertificate` operationId).
@@ -14113,6 +15022,11 @@ func (c *Client) PullZonePublicCompleteExternalHttpCertificate(ctx context.Conte
 
 // PullZonePublicCount Count Pull Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone/count (the `PullZonePublicCount` operationId).
 func (c *Client) PullZonePublicCount(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicCountRequest(c.Server)
@@ -14128,6 +15042,10 @@ func (c *Client) PullZonePublicCount(ctx context.Context, reqEditors ...RequestE
 
 // PullZonePublicLoadFreeCertificate Load Free Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone/loadFreeCertificate (the `PullZonePublicLoadFreeCertificate` operationId).
 func (c *Client) PullZonePublicLoadFreeCertificate(ctx context.Context, params *PullZonePublicLoadFreeCertificateParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicLoadFreeCertificateRequest(c.Server, params)
@@ -14142,6 +15060,10 @@ func (c *Client) PullZonePublicLoadFreeCertificate(ctx context.Context, params *
 }
 
 // PullZonePublicRequestExternalDnsCertificateWithBody Request External DNS Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14160,6 +15082,10 @@ func (c *Client) PullZonePublicRequestExternalDnsCertificateWithBody(ctx context
 
 // PullZonePublicRequestExternalDnsCertificate Request External DNS Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/requestExternalDnsCertificate (the `PullZonePublicRequestExternalDnsCertificate` operationId).
@@ -14176,6 +15102,10 @@ func (c *Client) PullZonePublicRequestExternalDnsCertificate(ctx context.Context
 }
 
 // PullZonePublicRequestExternalHttpCertificateWithBody Request External HTTP Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14194,6 +15124,10 @@ func (c *Client) PullZonePublicRequestExternalHttpCertificateWithBody(ctx contex
 
 // PullZonePublicRequestExternalHttpCertificate Request External HTTP Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
@@ -14211,6 +15145,11 @@ func (c *Client) PullZonePublicRequestExternalHttpCertificate(ctx context.Contex
 
 // ListPullZoneTagsEndpointListTags List Tags Across Pull Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
 func (c *Client) ListPullZoneTagsEndpointListTags(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListPullZoneTagsEndpointListTagsRequest(c.Server, params)
@@ -14225,6 +15164,10 @@ func (c *Client) ListPullZoneTagsEndpointListTags(ctx context.Context, params *L
 }
 
 // PullZonePublicDelete Delete Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Delete`
 //
 // Corresponds with DELETE /pullzone/{id} (the `PullZonePublicDelete` operationId).
 func (c *Client) PullZonePublicDelete(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14241,6 +15184,11 @@ func (c *Client) PullZonePublicDelete(ctx context.Context, id int64, reqEditors 
 
 // PullZonePublicIndex Get Pull Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone/{id} (the `PullZonePublicIndex` operationId).
 func (c *Client) PullZonePublicIndex(ctx context.Context, id int64, params *PullZonePublicIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicIndexRequest(c.Server, id, params)
@@ -14255,6 +15203,10 @@ func (c *Client) PullZonePublicIndex(ctx context.Context, id int64, params *Pull
 }
 
 // PullZonePublicUpdatePullZoneWithBody Update Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14273,6 +15225,10 @@ func (c *Client) PullZonePublicUpdatePullZoneWithBody(ctx context.Context, id in
 
 // PullZonePublicUpdatePullZone Update Pull Zone
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id} (the `PullZonePublicUpdatePullZone` operationId).
@@ -14289,6 +15245,10 @@ func (c *Client) PullZonePublicUpdatePullZone(ctx context.Context, id int64, bod
 }
 
 // PullZonePublicAddAllowedReferrerWithBody Add Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14307,6 +15267,10 @@ func (c *Client) PullZonePublicAddAllowedReferrerWithBody(ctx context.Context, i
 
 // PullZonePublicAddAllowedReferrer Add Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/addAllowedReferrer (the `PullZonePublicAddAllowedReferrer` operationId).
@@ -14323,6 +15287,10 @@ func (c *Client) PullZonePublicAddAllowedReferrer(ctx context.Context, id int64,
 }
 
 // PullZonePublicAddBlockedIpWithBody Add Blocked IP
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14341,6 +15309,10 @@ func (c *Client) PullZonePublicAddBlockedIpWithBody(ctx context.Context, id int6
 
 // PullZonePublicAddBlockedIp Add Blocked IP
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/addBlockedIp (the `PullZonePublicAddBlockedIp` operationId).
@@ -14357,6 +15329,10 @@ func (c *Client) PullZonePublicAddBlockedIp(ctx context.Context, id int64, body 
 }
 
 // PullZonePublicAddBlockedReferrerWithBody Add Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14375,6 +15351,10 @@ func (c *Client) PullZonePublicAddBlockedReferrerWithBody(ctx context.Context, i
 
 // PullZonePublicAddBlockedReferrer Add Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/addBlockedReferrer (the `PullZonePublicAddBlockedReferrer` operationId).
@@ -14391,6 +15371,10 @@ func (c *Client) PullZonePublicAddBlockedReferrer(ctx context.Context, id int64,
 }
 
 // PullZonePublicAddCertificateWithBody Add Custom Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14409,6 +15393,10 @@ func (c *Client) PullZonePublicAddCertificateWithBody(ctx context.Context, id in
 
 // PullZonePublicAddCertificate Add Custom Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/addCertificate (the `PullZonePublicAddCertificate` operationId).
@@ -14425,6 +15413,10 @@ func (c *Client) PullZonePublicAddCertificate(ctx context.Context, id int64, bod
 }
 
 // PullZonePublicAddHostnameWithBody Add Custom Hostname
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14443,6 +15435,10 @@ func (c *Client) PullZonePublicAddHostnameWithBody(ctx context.Context, id int64
 
 // PullZonePublicAddHostname Add Custom Hostname
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/addHostname (the `PullZonePublicAddHostname` operationId).
@@ -14459,6 +15455,11 @@ func (c *Client) PullZonePublicAddHostname(ctx context.Context, id int64, body P
 }
 
 // PullZonePublicPurgeCachePostByTagWithBody Purge Cache
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14477,6 +15478,11 @@ func (c *Client) PullZonePublicPurgeCachePostByTagWithBody(ctx context.Context, 
 
 // PullZonePublicPurgeCachePostByTag Purge Cache
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/purgeCache (the `PullZonePublicPurgeCachePostByTag` operationId).
@@ -14493,6 +15499,10 @@ func (c *Client) PullZonePublicPurgeCachePostByTag(ctx context.Context, id int64
 }
 
 // PullZonePublicRemoveAllowedReferrerWithBody Remove Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14511,6 +15521,10 @@ func (c *Client) PullZonePublicRemoveAllowedReferrerWithBody(ctx context.Context
 
 // PullZonePublicRemoveAllowedReferrer Remove Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/removeAllowedReferrer (the `PullZonePublicRemoveAllowedReferrer` operationId).
@@ -14527,6 +15541,10 @@ func (c *Client) PullZonePublicRemoveAllowedReferrer(ctx context.Context, id int
 }
 
 // PullZonePublicRemoveBlockedIpWithBody Remove Blocked IP
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14545,6 +15563,10 @@ func (c *Client) PullZonePublicRemoveBlockedIpWithBody(ctx context.Context, id i
 
 // PullZonePublicRemoveBlockedIp Remove Blocked IP
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/removeBlockedIp (the `PullZonePublicRemoveBlockedIp` operationId).
@@ -14561,6 +15583,10 @@ func (c *Client) PullZonePublicRemoveBlockedIp(ctx context.Context, id int64, bo
 }
 
 // PullZonePublicRemoveBlockedReferrerWithBody Remove Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14579,6 +15605,10 @@ func (c *Client) PullZonePublicRemoveBlockedReferrerWithBody(ctx context.Context
 
 // PullZonePublicRemoveBlockedReferrer Remove Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/removeBlockedReferrer (the `PullZonePublicRemoveBlockedReferrer` operationId).
@@ -14595,6 +15625,10 @@ func (c *Client) PullZonePublicRemoveBlockedReferrer(ctx context.Context, id int
 }
 
 // PullZonePublicRemoveCertificateWithBody Remove Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14613,6 +15647,10 @@ func (c *Client) PullZonePublicRemoveCertificateWithBody(ctx context.Context, id
 
 // PullZonePublicRemoveCertificate Remove Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with DELETE /pullzone/{id}/removeCertificate (the `PullZonePublicRemoveCertificate` operationId).
@@ -14629,6 +15667,10 @@ func (c *Client) PullZonePublicRemoveCertificate(ctx context.Context, id int64, 
 }
 
 // PullZonePublicRemoveHostnameWithBody Remove Custom Hostname
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14647,6 +15689,10 @@ func (c *Client) PullZonePublicRemoveHostnameWithBody(ctx context.Context, id in
 
 // PullZonePublicRemoveHostname Remove Custom Hostname
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with DELETE /pullzone/{id}/removeHostname (the `PullZonePublicRemoveHostname` operationId).
@@ -14663,6 +15709,10 @@ func (c *Client) PullZonePublicRemoveHostname(ctx context.Context, id int64, bod
 }
 
 // ResetSecurityKeyEndpointResetSecurityKeyWithBody Reset Token Key
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14681,6 +15731,10 @@ func (c *Client) ResetSecurityKeyEndpointResetSecurityKeyWithBody(ctx context.Co
 
 // ResetSecurityKeyEndpointResetSecurityKey Reset Token Key
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/resetSecurityKey (the `ResetSecurityKeyEndpointResetSecurityKey` operationId).
@@ -14697,6 +15751,10 @@ func (c *Client) ResetSecurityKeyEndpointResetSecurityKey(ctx context.Context, i
 }
 
 // PullZonePublicSetForceSSLWithBody Set Force SSL
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14715,6 +15773,10 @@ func (c *Client) PullZonePublicSetForceSSLWithBody(ctx context.Context, id int64
 
 // PullZonePublicSetForceSSL Set Force SSL
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
@@ -14732,6 +15794,10 @@ func (c *Client) PullZonePublicSetForceSSL(ctx context.Context, id int64, body P
 
 // RemovePullZoneTagsEndpointRemoveTags Remove Pull Zone Tags
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Corresponds with DELETE /pullzone/{id}/tags (the `RemovePullZoneTagsEndpointRemoveTags` operationId).
 func (c *Client) RemovePullZoneTagsEndpointRemoveTags(ctx context.Context, id int64, params *RemovePullZoneTagsEndpointRemoveTagsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemovePullZoneTagsEndpointRemoveTagsRequest(c.Server, id, params)
@@ -14747,6 +15813,11 @@ func (c *Client) RemovePullZoneTagsEndpointRemoveTags(ctx context.Context, id in
 
 // GetPullZoneTagsEndpointGetTags List Pull Zone Tags
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
 func (c *Client) GetPullZoneTagsEndpointGetTags(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPullZoneTagsEndpointGetTagsRequest(c.Server, id)
@@ -14761,6 +15832,10 @@ func (c *Client) GetPullZoneTagsEndpointGetTags(ctx context.Context, id int64, r
 }
 
 // AddPullZoneTagsEndpointAddTagsWithBody Add Pull Zone Tags
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14779,6 +15854,10 @@ func (c *Client) AddPullZoneTagsEndpointAddTagsWithBody(ctx context.Context, id 
 
 // AddPullZoneTagsEndpointAddTags Add Pull Zone Tags
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
@@ -14795,6 +15874,10 @@ func (c *Client) AddPullZoneTagsEndpointAddTags(ctx context.Context, id int64, b
 }
 
 // PullZonePublicUpdatePrivateKeyTypeWithBody Change hostname private key type
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14813,6 +15896,10 @@ func (c *Client) PullZonePublicUpdatePrivateKeyTypeWithBody(ctx context.Context,
 
 // PullZonePublicUpdatePrivateKeyType Change hostname private key type
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{id}/updatePrivateKeyType (the `PullZonePublicUpdatePrivateKeyType` operationId).
@@ -14829,6 +15916,10 @@ func (c *Client) PullZonePublicUpdatePrivateKeyType(ctx context.Context, id int3
 }
 
 // PullZonePublicAddEdgeRuleWithBody Add/Update Edge Rule
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14847,6 +15938,10 @@ func (c *Client) PullZonePublicAddEdgeRuleWithBody(ctx context.Context, pullZone
 
 // PullZonePublicAddEdgeRule Add/Update Edge Rule
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{pullZoneId}/edgerules/addOrUpdate (the `PullZonePublicAddEdgeRule` operationId).
@@ -14864,6 +15959,10 @@ func (c *Client) PullZonePublicAddEdgeRule(ctx context.Context, pullZoneId int64
 
 // PullZonePublicDeleteEdgeRule Delete Edge Rule
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Corresponds with DELETE /pullzone/{pullZoneId}/edgerules/{edgeRuleId} (the `PullZonePublicDeleteEdgeRule` operationId).
 func (c *Client) PullZonePublicDeleteEdgeRule(ctx context.Context, pullZoneId int64, edgeRuleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullZonePublicDeleteEdgeRuleRequest(c.Server, pullZoneId, edgeRuleId)
@@ -14878,6 +15977,10 @@ func (c *Client) PullZonePublicDeleteEdgeRule(ctx context.Context, pullZoneId in
 }
 
 // PullZonePublicSetEdgeRuleEnabledWithBody Set Edge Rule Enabled
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -14896,6 +15999,10 @@ func (c *Client) PullZonePublicSetEdgeRuleEnabledWithBody(ctx context.Context, p
 
 // PullZonePublicSetEdgeRuleEnabled Set Edge Rule Enabled
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled (the `PullZonePublicSetEdgeRuleEnabled` operationId).
@@ -14913,6 +16020,10 @@ func (c *Client) PullZonePublicSetEdgeRuleEnabled(ctx context.Context, pullZoneI
 
 // GetOptimizerStatisticsEndpointGetOptimizerStatistics Get optimizer statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Corresponds with GET /pullzone/{pullZoneId}/optimizer/statistics (the `GetOptimizerStatisticsEndpointGetOptimizerStatistics` operationId).
 func (c *Client) GetOptimizerStatisticsEndpointGetOptimizerStatistics(ctx context.Context, pullZoneId int64, params *GetOptimizerStatisticsEndpointGetOptimizerStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetOptimizerStatisticsEndpointGetOptimizerStatisticsRequest(c.Server, pullZoneId, params)
@@ -14927,6 +16038,10 @@ func (c *Client) GetOptimizerStatisticsEndpointGetOptimizerStatistics(ctx contex
 }
 
 // GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics Get Origin Shield Queue Statistics
+//
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
 //
 // Corresponds with GET /pullzone/{pullZoneId}/originshield/queuestatistics (the `GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics` operationId).
 func (c *Client) GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatistics(ctx context.Context, pullZoneId int64, params *GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14943,6 +16058,10 @@ func (c *Client) GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConc
 
 // GetSafeHopStatisticsEndpointGetSafeHopStatistics Get SafeHop Statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Corresponds with GET /pullzone/{pullZoneId}/safehop/statistics (the `GetSafeHopStatisticsEndpointGetSafeHopStatistics` operationId).
 func (c *Client) GetSafeHopStatisticsEndpointGetSafeHopStatistics(ctx context.Context, pullZoneId int64, params *GetSafeHopStatisticsEndpointGetSafeHopStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSafeHopStatisticsEndpointGetSafeHopStatisticsRequest(c.Server, pullZoneId, params)
@@ -14957,6 +16076,11 @@ func (c *Client) GetSafeHopStatisticsEndpointGetSafeHopStatistics(ctx context.Co
 }
 
 // PurgePublicIndexPost Purge URL
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
 //
 // Corresponds with POST /purge (the `PurgePublicIndexPost` operationId).
 func (c *Client) PurgePublicIndexPost(ctx context.Context, params *PurgePublicIndexPostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15003,6 +16127,10 @@ func (c *Client) SearchPublicGlobalSearchEndpoint(ctx context.Context, params *S
 
 // StatisticsPublicGetStatistics Get Statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Corresponds with GET /statistics (the `StatisticsPublicGetStatistics` operationId).
 func (c *Client) StatisticsPublicGetStatistics(ctx context.Context, params *StatisticsPublicGetStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStatisticsPublicGetStatisticsRequest(c.Server, params)
@@ -15018,6 +16146,11 @@ func (c *Client) StatisticsPublicGetStatistics(ctx context.Context, params *Stat
 
 // StorageZonePublicIndexAll List Storage Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+//
 // Corresponds with GET /storagezone (the `StorageZonePublicIndexAll` operationId).
 func (c *Client) StorageZonePublicIndexAll(ctx context.Context, params *StorageZonePublicIndexAllParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageZonePublicIndexAllRequest(c.Server, params)
@@ -15032,6 +16165,10 @@ func (c *Client) StorageZonePublicIndexAll(ctx context.Context, params *StorageZ
 }
 
 // StorageZonePublicAddWithBody Add Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15050,6 +16187,10 @@ func (c *Client) StorageZonePublicAddWithBody(ctx context.Context, contentType s
 
 // StorageZonePublicAdd Add Storage Zone
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Create`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /storagezone (the `StorageZonePublicAdd` operationId).
@@ -15067,6 +16208,12 @@ func (c *Client) StorageZonePublicAdd(ctx context.Context, body StorageZonePubli
 
 // StorageZonePublicCheckAvailabilityWithBody Check the storage zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+// - `StorageZone.Create`
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /storagezone/checkavailability (the `StorageZonePublicCheckAvailability` operationId).
@@ -15083,6 +16230,12 @@ func (c *Client) StorageZonePublicCheckAvailabilityWithBody(ctx context.Context,
 }
 
 // StorageZonePublicCheckAvailability Check the storage zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+// - `StorageZone.Create`
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15116,6 +16269,10 @@ func (c *Client) StorageZonePublicGetStorageZoneRegions(ctx context.Context, req
 
 // StorageZonePublicResetReadOnlyPassword Reset Read-Only Password
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
+//
 // Corresponds with POST /storagezone/resetReadOnlyPassword (the `StorageZonePublicResetReadOnlyPassword` operationId).
 func (c *Client) StorageZonePublicResetReadOnlyPassword(ctx context.Context, params *StorageZonePublicResetReadOnlyPasswordParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageZonePublicResetReadOnlyPasswordRequest(c.Server, params)
@@ -15130,6 +16287,10 @@ func (c *Client) StorageZonePublicResetReadOnlyPassword(ctx context.Context, par
 }
 
 // StorageZonePublicDelete Delete Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Delete`
 //
 // Corresponds with DELETE /storagezone/{id} (the `StorageZonePublicDelete` operationId).
 func (c *Client) StorageZonePublicDelete(ctx context.Context, id int64, params *StorageZonePublicDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15146,6 +16307,11 @@ func (c *Client) StorageZonePublicDelete(ctx context.Context, id int64, params *
 
 // StorageZonePublicIndex Get Storage Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+//
 // Corresponds with GET /storagezone/{id} (the `StorageZonePublicIndex` operationId).
 func (c *Client) StorageZonePublicIndex(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageZonePublicIndexRequest(c.Server, id)
@@ -15160,6 +16326,10 @@ func (c *Client) StorageZonePublicIndex(ctx context.Context, id int64, reqEditor
 }
 
 // StorageZonePublicUpdateWithBody Update Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15178,6 +16348,10 @@ func (c *Client) StorageZonePublicUpdateWithBody(ctx context.Context, id int64, 
 
 // StorageZonePublicUpdate Update Storage Zone
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /storagezone/{id} (the `StorageZonePublicUpdate` operationId).
@@ -15195,6 +16369,10 @@ func (c *Client) StorageZonePublicUpdate(ctx context.Context, id int64, body Sto
 
 // StorageZonePublicResetPassword Reset Password
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
+//
 // Corresponds with POST /storagezone/{id}/resetPassword (the `StorageZonePublicResetPassword` operationId).
 func (c *Client) StorageZonePublicResetPassword(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageZonePublicResetPasswordRequest(c.Server, id)
@@ -15209,6 +16387,10 @@ func (c *Client) StorageZonePublicResetPassword(ctx context.Context, id int64, r
 }
 
 // GetStoragezoneStatisticsEndpointStorageZoneStatistics Get Storage Zone Statistics
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Statistics`
 //
 // Corresponds with GET /storagezone/{id}/statistics (the `GetStoragezoneStatisticsEndpointStorageZoneStatistics` operationId).
 func (c *Client) GetStoragezoneStatisticsEndpointStorageZoneStatistics(ctx context.Context, id int64, params *GetStoragezoneStatisticsEndpointStorageZoneStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15225,6 +16407,10 @@ func (c *Client) GetStoragezoneStatisticsEndpointStorageZoneStatistics(ctx conte
 
 // GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics Get Storage Zone Egress Statistics
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Statistics`
+//
 // Corresponds with GET /storagezone/{id}/statistics/egress (the `GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics` operationId).
 func (c *Client) GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics(ctx context.Context, id int64, params *GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsRequest(c.Server, id, params)
@@ -15239,6 +16425,10 @@ func (c *Client) GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisti
 }
 
 // GetUserAuditLogEndpointGetUserAuditLog performs a GET /user/audit/{date} (the `GetUserAuditLogEndpointGetUserAuditLog` operationId) request.
+//
+// Scoped API key permission:
+//
+// - `AuditLog.Read`
 func (c *Client) GetUserAuditLogEndpointGetUserAuditLog(ctx context.Context, date time.Time, params *GetUserAuditLogEndpointGetUserAuditLogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetUserAuditLogEndpointGetUserAuditLogRequest(c.Server, date, params)
 	if err != nil {
@@ -15291,6 +16481,10 @@ func (c *Client) CloseAccountEndpointCloseAccount(ctx context.Context, body Clos
 
 // GetPriceEstimationEndpointGetPriceEstimation Get active price for a resource and optionally cost estimate if usage amount provided
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Corresponds with GET /v1/pricing/{source}/{resourceId} (the `GetPriceEstimationEndpointGetPriceEstimation` operationId).
 func (c *Client) GetPriceEstimationEndpointGetPriceEstimation(ctx context.Context, source PricingEstimationSource, resourceId int64, params *GetPriceEstimationEndpointGetPriceEstimationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPriceEstimationEndpointGetPriceEstimationRequest(c.Server, source, resourceId, params)
@@ -15306,6 +16500,11 @@ func (c *Client) GetPriceEstimationEndpointGetPriceEstimation(ctx context.Contex
 
 // ListVideoLibrariesEndpointListVideoLibraries List Video Libraries
 //
+// Scoped API key permissions (any one of):
+//
+// - `VideoLibrary.Read`
+// - `VideoLibrary.Update`
+//
 // Corresponds with GET /videolibrary (the `ListVideoLibrariesEndpointListVideoLibraries` operationId).
 func (c *Client) ListVideoLibrariesEndpointListVideoLibraries(ctx context.Context, params *ListVideoLibrariesEndpointListVideoLibrariesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListVideoLibrariesEndpointListVideoLibrariesRequest(c.Server, params)
@@ -15320,6 +16519,10 @@ func (c *Client) ListVideoLibrariesEndpointListVideoLibraries(ctx context.Contex
 }
 
 // AddVideoLibraryEndpointAddVideoLibraryWithBody Add Video Library
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Create`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15337,6 +16540,10 @@ func (c *Client) AddVideoLibraryEndpointAddVideoLibraryWithBody(ctx context.Cont
 }
 
 // AddVideoLibraryEndpointAddVideoLibrary Add Video Library
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Create`
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15370,6 +16577,10 @@ func (c *Client) GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguages(ctx co
 
 // DeleteVideoLibraryEndpointDeleteVideoLibrary Delete Video Library
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Delete`
+//
 // Corresponds with DELETE /videolibrary/{id} (the `DeleteVideoLibraryEndpointDeleteVideoLibrary` operationId).
 func (c *Client) DeleteVideoLibraryEndpointDeleteVideoLibrary(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteVideoLibraryEndpointDeleteVideoLibraryRequest(c.Server, id)
@@ -15385,6 +16596,11 @@ func (c *Client) DeleteVideoLibraryEndpointDeleteVideoLibrary(ctx context.Contex
 
 // GetVideoLibraryEndpointGetVideoLibrary Get Video Library
 //
+// Scoped API key permissions (any one of):
+//
+// - `VideoLibrary.Read`
+// - `VideoLibrary.Update`
+//
 // Corresponds with GET /videolibrary/{id} (the `GetVideoLibraryEndpointGetVideoLibrary` operationId).
 func (c *Client) GetVideoLibraryEndpointGetVideoLibrary(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetVideoLibraryEndpointGetVideoLibraryRequest(c.Server, id)
@@ -15399,6 +16615,10 @@ func (c *Client) GetVideoLibraryEndpointGetVideoLibrary(ctx context.Context, id 
 }
 
 // UpdateVideoLibraryEndpointUpdateVideoLibraryWithBody Update Video Library
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15417,6 +16637,10 @@ func (c *Client) UpdateVideoLibraryEndpointUpdateVideoLibraryWithBody(ctx contex
 
 // UpdateVideoLibraryEndpointUpdateVideoLibrary Update Video Library
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /videolibrary/{id} (the `UpdateVideoLibraryEndpointUpdateVideoLibrary` operationId).
@@ -15433,6 +16657,10 @@ func (c *Client) UpdateVideoLibraryEndpointUpdateVideoLibrary(ctx context.Contex
 }
 
 // AddAllowedReferrerEndpointAddAllowedReferrerWithBody Add Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15451,6 +16679,10 @@ func (c *Client) AddAllowedReferrerEndpointAddAllowedReferrerWithBody(ctx contex
 
 // AddAllowedReferrerEndpointAddAllowedReferrer Add Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /videolibrary/{id}/addAllowedReferrer (the `AddAllowedReferrerEndpointAddAllowedReferrer` operationId).
@@ -15467,6 +16699,10 @@ func (c *Client) AddAllowedReferrerEndpointAddAllowedReferrer(ctx context.Contex
 }
 
 // AddBlockedReferrerEndpointAddBlockedReferrerWithBody Add Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15485,6 +16721,10 @@ func (c *Client) AddBlockedReferrerEndpointAddBlockedReferrerWithBody(ctx contex
 
 // AddBlockedReferrerEndpointAddBlockedReferrer Add Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /videolibrary/{id}/addBlockedReferrer (the `AddBlockedReferrerEndpointAddBlockedReferrer` operationId).
@@ -15502,6 +16742,10 @@ func (c *Client) AddBlockedReferrerEndpointAddBlockedReferrer(ctx context.Contex
 
 // GetDrmStatisticsEndpointStatistics Get Video Library DRM Statistics
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Statistics`
+//
 // Corresponds with GET /videolibrary/{id}/drm/statistics (the `GetDrmStatisticsEndpointStatistics` operationId).
 func (c *Client) GetDrmStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetDrmStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetDrmStatisticsEndpointStatisticsRequest(c.Server, id, params)
@@ -15516,6 +16760,10 @@ func (c *Client) GetDrmStatisticsEndpointStatistics(ctx context.Context, id int6
 }
 
 // ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey Reset Live Auto Create Stream Key
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Corresponds with POST /videolibrary/{id}/live/resetAutoCreateStreamKey (the `ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey` operationId).
 func (c *Client) ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15532,6 +16780,10 @@ func (c *Client) ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKe
 
 // DeleteLiveThumbnailEndpointDeleteThumbnail Delete Live Thumbnail
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with DELETE /videolibrary/{id}/live/thumbnail (the `DeleteLiveThumbnailEndpointDeleteThumbnail` operationId).
 func (c *Client) DeleteLiveThumbnailEndpointDeleteThumbnail(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteLiveThumbnailEndpointDeleteThumbnailRequest(c.Server, id)
@@ -15546,6 +16798,10 @@ func (c *Client) DeleteLiveThumbnailEndpointDeleteThumbnail(ctx context.Context,
 }
 
 // AddLiveThumbnailEndpointAddThumbnail Add Live Thumbnail
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Corresponds with PUT /videolibrary/{id}/live/thumbnail (the `AddLiveThumbnailEndpointAddThumbnail` operationId).
 func (c *Client) AddLiveThumbnailEndpointAddThumbnail(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15562,6 +16818,10 @@ func (c *Client) AddLiveThumbnailEndpointAddThumbnail(ctx context.Context, id in
 
 // DeleteLiveWatermarkEndpointDeleteWatermark Delete Live Watermark
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with DELETE /videolibrary/{id}/live/watermark (the `DeleteLiveWatermarkEndpointDeleteWatermark` operationId).
 func (c *Client) DeleteLiveWatermarkEndpointDeleteWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteLiveWatermarkEndpointDeleteWatermarkRequest(c.Server, id)
@@ -15577,6 +16837,10 @@ func (c *Client) DeleteLiveWatermarkEndpointDeleteWatermark(ctx context.Context,
 
 // AddLiveWatermarkEndpointAddWatermark Add Live Watermark
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with PUT /videolibrary/{id}/live/watermark (the `AddLiveWatermarkEndpointAddWatermark` operationId).
 func (c *Client) AddLiveWatermarkEndpointAddWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddLiveWatermarkEndpointAddWatermarkRequest(c.Server, id)
@@ -15591,6 +16855,10 @@ func (c *Client) AddLiveWatermarkEndpointAddWatermark(ctx context.Context, id in
 }
 
 // RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBody Remove Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15609,6 +16877,10 @@ func (c *Client) RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBody(ctx 
 
 // RemoveAllowedReferrerEndpointRemoveAllowedReferrer Remove Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /videolibrary/{id}/removeAllowedReferrer (the `RemoveAllowedReferrerEndpointRemoveAllowedReferrer` operationId).
@@ -15625,6 +16897,10 @@ func (c *Client) RemoveAllowedReferrerEndpointRemoveAllowedReferrer(ctx context.
 }
 
 // RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBody Remove Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes any type of body and a specified content type.
 //
@@ -15643,6 +16919,10 @@ func (c *Client) RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBody(ctx 
 
 // RemoveBlockedReferrerEndpointRemoveBlockedReferrer Remove Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /videolibrary/{id}/removeBlockedReferrer (the `RemoveBlockedReferrerEndpointRemoveBlockedReferrer` operationId).
@@ -15660,6 +16940,10 @@ func (c *Client) RemoveBlockedReferrerEndpointRemoveBlockedReferrer(ctx context.
 
 // ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey Reset API Key
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with POST /videolibrary/{id}/resetApiKey (the `ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey` operationId).
 func (c *Client) ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyRequest(c.Server, id)
@@ -15674,6 +16958,10 @@ func (c *Client) ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey(ctx cont
 }
 
 // ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey Reset Read Only API Key
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Corresponds with POST /videolibrary/{id}/resetReadOnlyApiKey (the `ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey` operationId).
 func (c *Client) ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKey(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15690,6 +16978,10 @@ func (c *Client) ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnl
 
 // ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret Reset Webhook Signing Secret
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with POST /videolibrary/{id}/resetWebhookSigningSecret (the `ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret` operationId).
 func (c *Client) ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretRequest(c.Server, id)
@@ -15704,6 +16996,10 @@ func (c *Client) ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryW
 }
 
 // GetTranscribingStatisticsEndpointStatistics Get Video Library Transcribing Statistics
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Statistics`
 //
 // Corresponds with GET /videolibrary/{id}/transcribing/statistics (the `GetTranscribingStatisticsEndpointStatistics` operationId).
 func (c *Client) GetTranscribingStatisticsEndpointStatistics(ctx context.Context, id int64, params *GetTranscribingStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15720,6 +17016,10 @@ func (c *Client) GetTranscribingStatisticsEndpointStatistics(ctx context.Context
 
 // DeleteWatermarkEndpointDeleteWatermark Delete Watermark
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Corresponds with DELETE /videolibrary/{id}/watermark (the `DeleteWatermarkEndpointDeleteWatermark` operationId).
 func (c *Client) DeleteWatermarkEndpointDeleteWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteWatermarkEndpointDeleteWatermarkRequest(c.Server, id)
@@ -15734,6 +17034,10 @@ func (c *Client) DeleteWatermarkEndpointDeleteWatermark(ctx context.Context, id 
 }
 
 // AddWatermarkEndpointAddWatermark Add Watermark
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Corresponds with PUT /videolibrary/{id}/watermark (the `AddWatermarkEndpointAddWatermark` operationId).
 func (c *Client) AddWatermarkEndpointAddWatermark(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21779,7 +23083,11 @@ type ClientWithResponsesInterface interface {
 
 	// GetBillingDetailsEndpointGetBillingDetailsWithResponse Get Billing Details
 	//
-	// Get the billing status details.
+	// Get the billing status details
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21788,12 +23096,20 @@ type ClientWithResponsesInterface interface {
 
 	// GetAffiliateDetailsEndpointAffiliateDetailsWithResponse Get affiliate details
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /billing/affiliate (the `GetAffiliateDetailsEndpointAffiliateDetails` operationId).
 	GetAffiliateDetailsEndpointAffiliateDetailsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAffiliateDetailsEndpointAffiliateDetailsResponse, error)
 
 	// DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfWithResponse Download Payment Request Invoice PDF
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21802,6 +23118,10 @@ type ClientWithResponsesInterface interface {
 
 	// GetPaymentRequestsEndpointGetPaymentRequestsWithResponse Get Pending Payment Requests
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /billing/payment-requests (the `GetPaymentRequestsEndpointGetPaymentRequests` operationId).
@@ -21809,12 +23129,20 @@ type ClientWithResponsesInterface interface {
 
 	// GetBillingSummaryEndpointGetSummaryEndpointWithResponse Get Billing Summary
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /billing/summary (the `GetBillingSummaryEndpointGetSummaryEndpoint` operationId).
 	GetBillingSummaryEndpointGetSummaryEndpointWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetBillingSummaryEndpointGetSummaryEndpointResponse, error)
 
 	// BillingSummaryPublicGetBillingSummaryPdfWithResponse Get Billing Summary Document
+	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21830,12 +23158,21 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicIndexWithResponse List DNS Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /dnszone (the `DnsZonePublicIndex` operationId).
 	DnsZonePublicIndexWithResponse(ctx context.Context, params *DnsZonePublicIndexParams, reqEditors ...RequestEditorFn) (*DnsZonePublicIndexResponse, error)
 
 	// DnsZonePublicAddWithBodyWithResponse Add DNS Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21844,12 +23181,22 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicAddWithResponse Add DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone (the `DnsZonePublicAdd` operationId).
 	DnsZonePublicAddWithResponse(ctx context.Context, body DnsZonePublicAddJSONRequestBody, reqEditors ...RequestEditorFn) (*DnsZonePublicAddResponse, error)
 
 	// DnsZonePublicCheckAvailabilityWithBodyWithResponse Check the DNS zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21858,12 +23205,23 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicCheckAvailabilityWithResponse Check the DNS zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/checkavailability (the `DnsZonePublicCheckAvailability` operationId).
 	DnsZonePublicCheckAvailabilityWithResponse(ctx context.Context, body DnsZonePublicCheckAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*DnsZonePublicCheckAvailabilityResponse, error)
 
 	// TriggerDnsZoneRecordScanEndpointTriggerScanWithBodyWithResponse Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21872,12 +23230,21 @@ type ClientWithResponsesInterface interface {
 
 	// TriggerDnsZoneRecordScanEndpointTriggerScanWithResponse Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Update`
+	// - `DnsZone.Create`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
 	TriggerDnsZoneRecordScanEndpointTriggerScanWithResponse(ctx context.Context, body TriggerDnsZoneRecordScanEndpointTriggerScanJSONRequestBody, reqEditors ...RequestEditorFn) (*TriggerDnsZoneRecordScanEndpointTriggerScanResponse, error)
 
 	// DnsZonePublicDeleteWithResponse Delete DNS Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Delete`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21886,12 +23253,21 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicIndex2WithResponse Get DNS Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /dnszone/{id} (the `DnsZonePublicIndex2` operationId).
 	DnsZonePublicIndex2WithResponse(ctx context.Context, id int64, params *DnsZonePublicIndex2Params, reqEditors ...RequestEditorFn) (*DnsZonePublicIndex2Response, error)
 
 	// DnsZonePublicUpdateWithBodyWithResponse Update DNS Zones
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21900,12 +23276,20 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicUpdateWithResponse Update DNS Zones
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/{id} (the `DnsZonePublicUpdate` operationId).
 	DnsZonePublicUpdateWithResponse(ctx context.Context, id int64, body DnsZonePublicUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*DnsZonePublicUpdateResponse, error)
 
 	// ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneWithResponse Disable DNSSEC on a DNS Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21914,6 +23298,10 @@ type ClientWithResponsesInterface interface {
 
 	// ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneWithResponse Enable DNSSEC on a DNS Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone` operationId).
@@ -21921,10 +23309,19 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicExportWithResponse performs a GET /dnszone/{id}/export (the `DnsZonePublicExport` operationId) request.
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	DnsZonePublicExportWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DnsZonePublicExportResponse, error)
 
 	// GetDnsZoneStatisticsEndpointStatisticsWithResponse Get DNS Query Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Statistics`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21933,12 +23330,20 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicIssueWildcardCertificateWithBodyWithResponse Issue new wildcard certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/{zoneId}/certificate/issue (the `DnsZonePublicIssueWildcardCertificate` operationId).
 	DnsZonePublicIssueWildcardCertificateWithBodyWithResponse(ctx context.Context, zoneId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DnsZonePublicIssueWildcardCertificateResponse, error)
 
 	// DnsZonePublicIssueWildcardCertificateWithResponse Issue new wildcard certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21947,12 +23352,21 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicImportWithResponse Import DNS Records
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/{zoneId}/import (the `DnsZonePublicImport` operationId).
 	DnsZonePublicImportWithResponse(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*DnsZonePublicImportResponse, error)
 
 	// DnsZonePublicListDnsZoneRecordsWithResponse List DNS Zone Records
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21961,12 +23375,20 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicAddRecordWithBodyWithResponse Add DNS Record
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /dnszone/{zoneId}/records (the `DnsZonePublicAddRecord` operationId).
 	DnsZonePublicAddRecordWithBodyWithResponse(ctx context.Context, zoneId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DnsZonePublicAddRecordResponse, error)
 
 	// DnsZonePublicAddRecordWithResponse Add DNS Record
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21975,12 +23397,21 @@ type ClientWithResponsesInterface interface {
 
 	// TriggerDnsZoneRecordScanEndpointGetLatestScanWithResponse Get the latest DNS record scan result for a DNS Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /dnszone/{zoneId}/records/scan (the `TriggerDnsZoneRecordScanEndpointGetLatestScan` operationId).
 	TriggerDnsZoneRecordScanEndpointGetLatestScanWithResponse(ctx context.Context, zoneId int64, reqEditors ...RequestEditorFn) (*TriggerDnsZoneRecordScanEndpointGetLatestScanResponse, error)
 
 	// DnsZonePublicDeleteRecordWithResponse Delete DNS Record
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -21989,12 +23420,20 @@ type ClientWithResponsesInterface interface {
 
 	// DnsZonePublicUpdateRecordWithBodyWithResponse Update DNS Record
 	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /dnszone/{zoneId}/records/{id} (the `DnsZonePublicUpdateRecord` operationId).
 	DnsZonePublicUpdateRecordWithBodyWithResponse(ctx context.Context, zoneId int64, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DnsZonePublicUpdateRecordResponse, error)
 
 	// DnsZonePublicUpdateRecordWithResponse Update DNS Record
+	//
+	// Scoped API key permission:
+	//
+	// - `DnsZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22003,12 +23442,21 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerProfileEndpointGetLoadBalancersWithResponse Get the list of Load Balancer profiles
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `LoadBalancer.Read`
+	// - `LoadBalancer.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /loadbalancer (the `LoadBalancerProfileEndpointGetLoadBalancers` operationId).
 	LoadBalancerProfileEndpointGetLoadBalancersWithResponse(ctx context.Context, params *LoadBalancerProfileEndpointGetLoadBalancersParams, reqEditors ...RequestEditorFn) (*LoadBalancerProfileEndpointGetLoadBalancersResponse, error)
 
 	// LoadBalancerProfileEndpointCreateLoadBalancerProfileWithBodyWithResponse Create a new Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Create`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22017,12 +23465,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerProfileEndpointCreateLoadBalancerProfileWithResponse Create a new Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Create`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer (the `LoadBalancerProfileEndpointCreateLoadBalancerProfile` operationId).
 	LoadBalancerProfileEndpointCreateLoadBalancerProfileWithResponse(ctx context.Context, body LoadBalancerProfileEndpointCreateLoadBalancerProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*LoadBalancerProfileEndpointCreateLoadBalancerProfileResponse, error)
 
 	// LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsWithResponse Get statistics roll-ups for all Load Balancers on the account
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22031,12 +23487,21 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerProfileEndpointDeleteLoadBalancerProfileWithResponse Delete a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Delete`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointDeleteLoadBalancerProfile` operationId).
 	LoadBalancerProfileEndpointDeleteLoadBalancerProfileWithResponse(ctx context.Context, loadBalancerId int64, reqEditors ...RequestEditorFn) (*LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponse, error)
 
 	// LoadBalancerProfileEndpointGetLoadBalancerWithResponse Get a Load Balancer profile
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `LoadBalancer.Read`
+	// - `LoadBalancer.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22045,12 +23510,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBodyWithResponse Update a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointUpdateLoadBalancerProfile` operationId).
 	LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBodyWithResponse(ctx context.Context, loadBalancerId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponse, error)
 
 	// LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithResponse Update a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22059,12 +23532,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerOriginGroupEndpointAddOriginGroupWithBodyWithResponse Add a new origin group to a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup (the `LoadBalancerOriginGroupEndpointAddOriginGroup` operationId).
 	LoadBalancerOriginGroupEndpointAddOriginGroupWithBodyWithResponse(ctx context.Context, loadBalancerId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LoadBalancerOriginGroupEndpointAddOriginGroupResponse, error)
 
 	// LoadBalancerOriginGroupEndpointAddOriginGroupWithResponse Add a new origin group to a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22073,12 +23554,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerOriginGroupEndpointDeleteOriginGroupWithResponse Delete an origin group from a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointDeleteOriginGroup` operationId).
 	LoadBalancerOriginGroupEndpointDeleteOriginGroupWithResponse(ctx context.Context, loadBalancerId int64, id int64, reqEditors ...RequestEditorFn) (*LoadBalancerOriginGroupEndpointDeleteOriginGroupResponse, error)
 
 	// LoadBalancerOriginGroupEndpointUpdateOriginGroupWithBodyWithResponse Update an origin group in a Load Balancer profile
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22087,12 +23576,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerOriginGroupEndpointUpdateOriginGroupWithResponse Update an origin group in a Load Balancer profile
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointUpdateOriginGroup` operationId).
 	LoadBalancerOriginGroupEndpointUpdateOriginGroupWithResponse(ctx context.Context, loadBalancerId int64, id int64, body LoadBalancerOriginGroupEndpointUpdateOriginGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*LoadBalancerOriginGroupEndpointUpdateOriginGroupResponse, error)
 
 	// LoadBalancerOriginEndpointAddOriginWithBodyWithResponse Add a new origin to an origin group
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22101,12 +23598,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerOriginEndpointAddOriginWithResponse Add a new origin to an origin group
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin (the `LoadBalancerOriginEndpointAddOrigin` operationId).
 	LoadBalancerOriginEndpointAddOriginWithResponse(ctx context.Context, loadBalancerId int64, originGroupId int64, body LoadBalancerOriginEndpointAddOriginJSONRequestBody, reqEditors ...RequestEditorFn) (*LoadBalancerOriginEndpointAddOriginResponse, error)
 
 	// LoadBalancerOriginEndpointDeleteOriginWithResponse Delete an origin from an origin group
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22115,12 +23620,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerOriginEndpointUpdateOriginWithBodyWithResponse Update an existing origin
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointUpdateOrigin` operationId).
 	LoadBalancerOriginEndpointUpdateOriginWithBodyWithResponse(ctx context.Context, loadBalancerId int64, originGroupId int64, originId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LoadBalancerOriginEndpointUpdateOriginResponse, error)
 
 	// LoadBalancerOriginEndpointUpdateOriginWithResponse Update an existing origin
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22129,12 +23642,20 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerStatisticsEndpointGetAttachedPullZonesWithResponse Get the pull zones attached to a Load Balancer
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId}/pullzones (the `LoadBalancerStatisticsEndpointGetAttachedPullZones` operationId).
 	LoadBalancerStatisticsEndpointGetAttachedPullZonesWithResponse(ctx context.Context, loadBalancerId int64, params *LoadBalancerStatisticsEndpointGetAttachedPullZonesParams, reqEditors ...RequestEditorFn) (*LoadBalancerStatisticsEndpointGetAttachedPullZonesResponse, error)
 
 	// LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsWithResponse Get Load Balancer statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22143,12 +23664,21 @@ type ClientWithResponsesInterface interface {
 
 	// LoadBalancerUsageEndpointGetLoadBalancerUsageWithResponse Get current-period request usage and pricing for a Load Balancer
 	//
+	// Scoped API key permission:
+	//
+	// - `LoadBalancer.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /loadbalancer/{loadBalancerId}/usage (the `LoadBalancerUsageEndpointGetLoadBalancerUsage` operationId).
 	LoadBalancerUsageEndpointGetLoadBalancerUsageWithResponse(ctx context.Context, loadBalancerId int64, params *LoadBalancerUsageEndpointGetLoadBalancerUsageParams, reqEditors ...RequestEditorFn) (*LoadBalancerUsageEndpointGetLoadBalancerUsageResponse, error)
 
 	// PullZonePublicIndexAllWithResponse List Pull Zones
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22157,12 +23687,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddWithBodyWithResponse Add Pull Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Create`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone (the `PullZonePublicAdd` operationId).
 	PullZonePublicAddWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicAddResponse, error)
 
 	// PullZonePublicAddWithResponse Add Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Create`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22171,12 +23709,24 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicCheckAvailabilityWithBodyWithResponse Check the pull zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	// - `PullZone.Create`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/checkavailability (the `PullZonePublicCheckAvailability` operationId).
 	PullZonePublicCheckAvailabilityWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicCheckAvailabilityResponse, error)
 
 	// PullZonePublicCheckAvailabilityWithResponse Check the pull zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	// - `PullZone.Create`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22185,12 +23735,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicCompleteExternalDnsCertificateWithBodyWithResponse Complete External DNS Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/completeExternalDnsCertificate (the `PullZonePublicCompleteExternalDnsCertificate` operationId).
 	PullZonePublicCompleteExternalDnsCertificateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicCompleteExternalDnsCertificateResponse, error)
 
 	// PullZonePublicCompleteExternalDnsCertificateWithResponse Complete External DNS Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22199,12 +23757,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicCompleteExternalHttpCertificateWithBodyWithResponse Complete External HTTP Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/completeExternalHttpCertificate (the `PullZonePublicCompleteExternalHttpCertificate` operationId).
 	PullZonePublicCompleteExternalHttpCertificateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicCompleteExternalHttpCertificateResponse, error)
 
 	// PullZonePublicCompleteExternalHttpCertificateWithResponse Complete External HTTP Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22213,12 +23779,21 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicCountWithResponse Count Pull Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/count (the `PullZonePublicCount` operationId).
 	PullZonePublicCountWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PullZonePublicCountResponse, error)
 
 	// PullZonePublicLoadFreeCertificateWithResponse Load Free Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22227,12 +23802,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRequestExternalDnsCertificateWithBodyWithResponse Request External DNS Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/requestExternalDnsCertificate (the `PullZonePublicRequestExternalDnsCertificate` operationId).
 	PullZonePublicRequestExternalDnsCertificateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicRequestExternalDnsCertificateResponse, error)
 
 	// PullZonePublicRequestExternalDnsCertificateWithResponse Request External DNS Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22241,12 +23824,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRequestExternalHttpCertificateWithBodyWithResponse Request External HTTP Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
 	PullZonePublicRequestExternalHttpCertificateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicRequestExternalHttpCertificateResponse, error)
 
 	// PullZonePublicRequestExternalHttpCertificateWithResponse Request External HTTP Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22255,12 +23846,21 @@ type ClientWithResponsesInterface interface {
 
 	// ListPullZoneTagsEndpointListTagsWithResponse List Tags Across Pull Zones
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
 	ListPullZoneTagsEndpointListTagsWithResponse(ctx context.Context, params *ListPullZoneTagsEndpointListTagsParams, reqEditors ...RequestEditorFn) (*ListPullZoneTagsEndpointListTagsResponse, error)
 
 	// PullZonePublicDeleteWithResponse Delete Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Delete`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22269,12 +23869,21 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicIndexWithResponse Get Pull Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/{id} (the `PullZonePublicIndex` operationId).
 	PullZonePublicIndexWithResponse(ctx context.Context, id int64, params *PullZonePublicIndexParams, reqEditors ...RequestEditorFn) (*PullZonePublicIndexResponse, error)
 
 	// PullZonePublicUpdatePullZoneWithBodyWithResponse Update Pull Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22283,12 +23892,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicUpdatePullZoneWithResponse Update Pull Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id} (the `PullZonePublicUpdatePullZone` operationId).
 	PullZonePublicUpdatePullZoneWithResponse(ctx context.Context, id int64, body PullZonePublicUpdatePullZoneJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicUpdatePullZoneResponse, error)
 
 	// PullZonePublicAddAllowedReferrerWithBodyWithResponse Add Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22297,12 +23914,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddAllowedReferrerWithResponse Add Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/addAllowedReferrer (the `PullZonePublicAddAllowedReferrer` operationId).
 	PullZonePublicAddAllowedReferrerWithResponse(ctx context.Context, id int64, body PullZonePublicAddAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddAllowedReferrerResponse, error)
 
 	// PullZonePublicAddBlockedIpWithBodyWithResponse Add Blocked IP
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22311,12 +23936,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddBlockedIpWithResponse Add Blocked IP
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/addBlockedIp (the `PullZonePublicAddBlockedIp` operationId).
 	PullZonePublicAddBlockedIpWithResponse(ctx context.Context, id int64, body PullZonePublicAddBlockedIpJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddBlockedIpResponse, error)
 
 	// PullZonePublicAddBlockedReferrerWithBodyWithResponse Add Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22325,12 +23958,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddBlockedReferrerWithResponse Add Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/addBlockedReferrer (the `PullZonePublicAddBlockedReferrer` operationId).
 	PullZonePublicAddBlockedReferrerWithResponse(ctx context.Context, id int64, body PullZonePublicAddBlockedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddBlockedReferrerResponse, error)
 
 	// PullZonePublicAddCertificateWithBodyWithResponse Add Custom Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22339,12 +23980,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddCertificateWithResponse Add Custom Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/addCertificate (the `PullZonePublicAddCertificate` operationId).
 	PullZonePublicAddCertificateWithResponse(ctx context.Context, id int64, body PullZonePublicAddCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddCertificateResponse, error)
 
 	// PullZonePublicAddHostnameWithBodyWithResponse Add Custom Hostname
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22353,12 +24002,21 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddHostnameWithResponse Add Custom Hostname
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/addHostname (the `PullZonePublicAddHostname` operationId).
 	PullZonePublicAddHostnameWithResponse(ctx context.Context, id int64, body PullZonePublicAddHostnameJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddHostnameResponse, error)
 
 	// PullZonePublicPurgeCachePostByTagWithBodyWithResponse Purge Cache
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22367,12 +24025,21 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicPurgeCachePostByTagWithResponse Purge Cache
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/purgeCache (the `PullZonePublicPurgeCachePostByTag` operationId).
 	PullZonePublicPurgeCachePostByTagWithResponse(ctx context.Context, id int64, body PullZonePublicPurgeCachePostByTagJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicPurgeCachePostByTagResponse, error)
 
 	// PullZonePublicRemoveAllowedReferrerWithBodyWithResponse Remove Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22381,12 +24048,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRemoveAllowedReferrerWithResponse Remove Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/removeAllowedReferrer (the `PullZonePublicRemoveAllowedReferrer` operationId).
 	PullZonePublicRemoveAllowedReferrerWithResponse(ctx context.Context, id int64, body PullZonePublicRemoveAllowedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRemoveAllowedReferrerResponse, error)
 
 	// PullZonePublicRemoveBlockedIpWithBodyWithResponse Remove Blocked IP
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22395,12 +24070,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRemoveBlockedIpWithResponse Remove Blocked IP
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/removeBlockedIp (the `PullZonePublicRemoveBlockedIp` operationId).
 	PullZonePublicRemoveBlockedIpWithResponse(ctx context.Context, id int64, body PullZonePublicRemoveBlockedIpJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRemoveBlockedIpResponse, error)
 
 	// PullZonePublicRemoveBlockedReferrerWithBodyWithResponse Remove Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22409,12 +24092,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRemoveBlockedReferrerWithResponse Remove Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/removeBlockedReferrer (the `PullZonePublicRemoveBlockedReferrer` operationId).
 	PullZonePublicRemoveBlockedReferrerWithResponse(ctx context.Context, id int64, body PullZonePublicRemoveBlockedReferrerJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRemoveBlockedReferrerResponse, error)
 
 	// PullZonePublicRemoveCertificateWithBodyWithResponse Remove Certificate
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22423,12 +24114,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRemoveCertificateWithResponse Remove Certificate
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /pullzone/{id}/removeCertificate (the `PullZonePublicRemoveCertificate` operationId).
 	PullZonePublicRemoveCertificateWithResponse(ctx context.Context, id int64, body PullZonePublicRemoveCertificateJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRemoveCertificateResponse, error)
 
 	// PullZonePublicRemoveHostnameWithBodyWithResponse Remove Custom Hostname
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22437,12 +24136,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicRemoveHostnameWithResponse Remove Custom Hostname
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /pullzone/{id}/removeHostname (the `PullZonePublicRemoveHostname` operationId).
 	PullZonePublicRemoveHostnameWithResponse(ctx context.Context, id int64, body PullZonePublicRemoveHostnameJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicRemoveHostnameResponse, error)
 
 	// ResetSecurityKeyEndpointResetSecurityKeyWithBodyWithResponse Reset Token Key
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22451,12 +24158,20 @@ type ClientWithResponsesInterface interface {
 
 	// ResetSecurityKeyEndpointResetSecurityKeyWithResponse Reset Token Key
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/resetSecurityKey (the `ResetSecurityKeyEndpointResetSecurityKey` operationId).
 	ResetSecurityKeyEndpointResetSecurityKeyWithResponse(ctx context.Context, id int64, body ResetSecurityKeyEndpointResetSecurityKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*ResetSecurityKeyEndpointResetSecurityKeyResponse, error)
 
 	// PullZonePublicSetForceSSLWithBodyWithResponse Set Force SSL
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22465,12 +24180,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicSetForceSSLWithResponse Set Force SSL
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
 	PullZonePublicSetForceSSLWithResponse(ctx context.Context, id int64, body PullZonePublicSetForceSSLJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicSetForceSSLResponse, error)
 
 	// RemovePullZoneTagsEndpointRemoveTagsWithResponse Remove Pull Zone Tags
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22479,12 +24202,21 @@ type ClientWithResponsesInterface interface {
 
 	// GetPullZoneTagsEndpointGetTagsWithResponse List Pull Zone Tags
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Read`
+	// - `PullZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
 	GetPullZoneTagsEndpointGetTagsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetPullZoneTagsEndpointGetTagsResponse, error)
 
 	// AddPullZoneTagsEndpointAddTagsWithBodyWithResponse Add Pull Zone Tags
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22493,12 +24225,20 @@ type ClientWithResponsesInterface interface {
 
 	// AddPullZoneTagsEndpointAddTagsWithResponse Add Pull Zone Tags
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
 	AddPullZoneTagsEndpointAddTagsWithResponse(ctx context.Context, id int64, body AddPullZoneTagsEndpointAddTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*AddPullZoneTagsEndpointAddTagsResponse, error)
 
 	// PullZonePublicUpdatePrivateKeyTypeWithBodyWithResponse Change hostname private key type
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22507,12 +24247,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicUpdatePrivateKeyTypeWithResponse Change hostname private key type
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{id}/updatePrivateKeyType (the `PullZonePublicUpdatePrivateKeyType` operationId).
 	PullZonePublicUpdatePrivateKeyTypeWithResponse(ctx context.Context, id int32, body PullZonePublicUpdatePrivateKeyTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicUpdatePrivateKeyTypeResponse, error)
 
 	// PullZonePublicAddEdgeRuleWithBodyWithResponse Add/Update Edge Rule
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22521,12 +24269,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicAddEdgeRuleWithResponse Add/Update Edge Rule
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{pullZoneId}/edgerules/addOrUpdate (the `PullZonePublicAddEdgeRule` operationId).
 	PullZonePublicAddEdgeRuleWithResponse(ctx context.Context, pullZoneId int64, body PullZonePublicAddEdgeRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*PullZonePublicAddEdgeRuleResponse, error)
 
 	// PullZonePublicDeleteEdgeRuleWithResponse Delete Edge Rule
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22535,12 +24291,20 @@ type ClientWithResponsesInterface interface {
 
 	// PullZonePublicSetEdgeRuleEnabledWithBodyWithResponse Set Edge Rule Enabled
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled (the `PullZonePublicSetEdgeRuleEnabled` operationId).
 	PullZonePublicSetEdgeRuleEnabledWithBodyWithResponse(ctx context.Context, pullZoneId int64, edgeRuleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullZonePublicSetEdgeRuleEnabledResponse, error)
 
 	// PullZonePublicSetEdgeRuleEnabledWithResponse Set Edge Rule Enabled
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22549,12 +24313,20 @@ type ClientWithResponsesInterface interface {
 
 	// GetOptimizerStatisticsEndpointGetOptimizerStatisticsWithResponse Get optimizer statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/{pullZoneId}/optimizer/statistics (the `GetOptimizerStatisticsEndpointGetOptimizerStatistics` operationId).
 	GetOptimizerStatisticsEndpointGetOptimizerStatisticsWithResponse(ctx context.Context, pullZoneId int64, params *GetOptimizerStatisticsEndpointGetOptimizerStatisticsParams, reqEditors ...RequestEditorFn) (*GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponse, error)
 
 	// GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsWithResponse Get Origin Shield Queue Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22563,12 +24335,21 @@ type ClientWithResponsesInterface interface {
 
 	// GetSafeHopStatisticsEndpointGetSafeHopStatisticsWithResponse Get SafeHop Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /pullzone/{pullZoneId}/safehop/statistics (the `GetSafeHopStatisticsEndpointGetSafeHopStatistics` operationId).
 	GetSafeHopStatisticsEndpointGetSafeHopStatisticsWithResponse(ctx context.Context, pullZoneId int64, params *GetSafeHopStatisticsEndpointGetSafeHopStatisticsParams, reqEditors ...RequestEditorFn) (*GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponse, error)
 
 	// PurgePublicIndexPostWithResponse Purge URL
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `PullZone.Update`
+	// - `PullZone.Purge`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22591,12 +24372,21 @@ type ClientWithResponsesInterface interface {
 
 	// StatisticsPublicGetStatisticsWithResponse Get Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `PullZone.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /statistics (the `StatisticsPublicGetStatistics` operationId).
 	StatisticsPublicGetStatisticsWithResponse(ctx context.Context, params *StatisticsPublicGetStatisticsParams, reqEditors ...RequestEditorFn) (*StatisticsPublicGetStatisticsResponse, error)
 
 	// StorageZonePublicIndexAllWithResponse List Storage Zones
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22605,12 +24395,20 @@ type ClientWithResponsesInterface interface {
 
 	// StorageZonePublicAddWithBodyWithResponse Add Storage Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Create`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /storagezone (the `StorageZonePublicAdd` operationId).
 	StorageZonePublicAddWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StorageZonePublicAddResponse, error)
 
 	// StorageZonePublicAddWithResponse Add Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Create`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22619,12 +24417,24 @@ type ClientWithResponsesInterface interface {
 
 	// StorageZonePublicCheckAvailabilityWithBodyWithResponse Check the storage zone availability
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	// - `StorageZone.Create`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /storagezone/checkavailability (the `StorageZonePublicCheckAvailability` operationId).
 	StorageZonePublicCheckAvailabilityWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StorageZonePublicCheckAvailabilityResponse, error)
 
 	// StorageZonePublicCheckAvailabilityWithResponse Check the storage zone availability
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	// - `StorageZone.Create`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22640,12 +24450,20 @@ type ClientWithResponsesInterface interface {
 
 	// StorageZonePublicResetReadOnlyPasswordWithResponse Reset Read-Only Password
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /storagezone/resetReadOnlyPassword (the `StorageZonePublicResetReadOnlyPassword` operationId).
 	StorageZonePublicResetReadOnlyPasswordWithResponse(ctx context.Context, params *StorageZonePublicResetReadOnlyPasswordParams, reqEditors ...RequestEditorFn) (*StorageZonePublicResetReadOnlyPasswordResponse, error)
 
 	// StorageZonePublicDeleteWithResponse Delete Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Delete`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22654,12 +24472,21 @@ type ClientWithResponsesInterface interface {
 
 	// StorageZonePublicIndexWithResponse Get Storage Zone
 	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `StorageZone.Read`
+	// - `StorageZone.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /storagezone/{id} (the `StorageZonePublicIndex` operationId).
 	StorageZonePublicIndexWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*StorageZonePublicIndexResponse, error)
 
 	// StorageZonePublicUpdateWithBodyWithResponse Update Storage Zone
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22668,12 +24495,20 @@ type ClientWithResponsesInterface interface {
 
 	// StorageZonePublicUpdateWithResponse Update Storage Zone
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /storagezone/{id} (the `StorageZonePublicUpdate` operationId).
 	StorageZonePublicUpdateWithResponse(ctx context.Context, id int64, body StorageZonePublicUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*StorageZonePublicUpdateResponse, error)
 
 	// StorageZonePublicResetPasswordWithResponse Reset Password
+	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22682,6 +24517,10 @@ type ClientWithResponsesInterface interface {
 
 	// GetStoragezoneStatisticsEndpointStorageZoneStatisticsWithResponse Get Storage Zone Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /storagezone/{id}/statistics (the `GetStoragezoneStatisticsEndpointStorageZoneStatistics` operationId).
@@ -22689,12 +24528,20 @@ type ClientWithResponsesInterface interface {
 
 	// GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsWithResponse Get Storage Zone Egress Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `StorageZone.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /storagezone/{id}/statistics/egress (the `GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics` operationId).
 	GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsWithResponse(ctx context.Context, id int64, params *GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsParams, reqEditors ...RequestEditorFn) (*GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponse, error)
 
 	// GetUserAuditLogEndpointGetUserAuditLogWithResponse performs a GET /user/audit/{date} (the `GetUserAuditLogEndpointGetUserAuditLog` operationId) request.
+	//
+	// Scoped API key permission:
+	//
+	// - `AuditLog.Read`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	GetUserAuditLogEndpointGetUserAuditLogWithResponse(ctx context.Context, date time.Time, params *GetUserAuditLogEndpointGetUserAuditLogParams, reqEditors ...RequestEditorFn) (*GetUserAuditLogEndpointGetUserAuditLogResponse, error)
@@ -22719,12 +24566,21 @@ type ClientWithResponsesInterface interface {
 
 	// GetPriceEstimationEndpointGetPriceEstimationWithResponse Get active price for a resource and optionally cost estimate if usage amount provided
 	//
+	// Scoped API key permission:
+	//
+	// - `Billing.Read`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/pricing/{source}/{resourceId} (the `GetPriceEstimationEndpointGetPriceEstimation` operationId).
 	GetPriceEstimationEndpointGetPriceEstimationWithResponse(ctx context.Context, source PricingEstimationSource, resourceId int64, params *GetPriceEstimationEndpointGetPriceEstimationParams, reqEditors ...RequestEditorFn) (*GetPriceEstimationEndpointGetPriceEstimationResponse, error)
 
 	// ListVideoLibrariesEndpointListVideoLibrariesWithResponse List Video Libraries
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `VideoLibrary.Read`
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22733,12 +24589,20 @@ type ClientWithResponsesInterface interface {
 
 	// AddVideoLibraryEndpointAddVideoLibraryWithBodyWithResponse Add Video Library
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Create`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary (the `AddVideoLibraryEndpointAddVideoLibrary` operationId).
 	AddVideoLibraryEndpointAddVideoLibraryWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddVideoLibraryEndpointAddVideoLibraryResponse, error)
 
 	// AddVideoLibraryEndpointAddVideoLibraryWithResponse Add Video Library
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Create`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22754,12 +24618,21 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteVideoLibraryEndpointDeleteVideoLibraryWithResponse Delete Video Library
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Delete`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /videolibrary/{id} (the `DeleteVideoLibraryEndpointDeleteVideoLibrary` operationId).
 	DeleteVideoLibraryEndpointDeleteVideoLibraryWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteVideoLibraryEndpointDeleteVideoLibraryResponse, error)
 
 	// GetVideoLibraryEndpointGetVideoLibraryWithResponse Get Video Library
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `VideoLibrary.Read`
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22768,12 +24641,20 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateVideoLibraryEndpointUpdateVideoLibraryWithBodyWithResponse Update Video Library
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id} (the `UpdateVideoLibraryEndpointUpdateVideoLibrary` operationId).
 	UpdateVideoLibraryEndpointUpdateVideoLibraryWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateVideoLibraryEndpointUpdateVideoLibraryResponse, error)
 
 	// UpdateVideoLibraryEndpointUpdateVideoLibraryWithResponse Update Video Library
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22782,12 +24663,20 @@ type ClientWithResponsesInterface interface {
 
 	// AddAllowedReferrerEndpointAddAllowedReferrerWithBodyWithResponse Add Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/addAllowedReferrer (the `AddAllowedReferrerEndpointAddAllowedReferrer` operationId).
 	AddAllowedReferrerEndpointAddAllowedReferrerWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddAllowedReferrerEndpointAddAllowedReferrerResponse, error)
 
 	// AddAllowedReferrerEndpointAddAllowedReferrerWithResponse Add Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22796,12 +24685,20 @@ type ClientWithResponsesInterface interface {
 
 	// AddBlockedReferrerEndpointAddBlockedReferrerWithBodyWithResponse Add Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/addBlockedReferrer (the `AddBlockedReferrerEndpointAddBlockedReferrer` operationId).
 	AddBlockedReferrerEndpointAddBlockedReferrerWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddBlockedReferrerEndpointAddBlockedReferrerResponse, error)
 
 	// AddBlockedReferrerEndpointAddBlockedReferrerWithResponse Add Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22810,12 +24707,20 @@ type ClientWithResponsesInterface interface {
 
 	// GetDrmStatisticsEndpointStatisticsWithResponse Get Video Library DRM Statistics
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Statistics`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /videolibrary/{id}/drm/statistics (the `GetDrmStatisticsEndpointStatistics` operationId).
 	GetDrmStatisticsEndpointStatisticsWithResponse(ctx context.Context, id int64, params *GetDrmStatisticsEndpointStatisticsParams, reqEditors ...RequestEditorFn) (*GetDrmStatisticsEndpointStatisticsResponse, error)
 
 	// ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyWithResponse Reset Live Auto Create Stream Key
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22824,12 +24729,20 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteLiveThumbnailEndpointDeleteThumbnailWithResponse Delete Live Thumbnail
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /videolibrary/{id}/live/thumbnail (the `DeleteLiveThumbnailEndpointDeleteThumbnail` operationId).
 	DeleteLiveThumbnailEndpointDeleteThumbnailWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteLiveThumbnailEndpointDeleteThumbnailResponse, error)
 
 	// AddLiveThumbnailEndpointAddThumbnailWithResponse Add Live Thumbnail
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22838,12 +24751,20 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteLiveWatermarkEndpointDeleteWatermarkWithResponse Delete Live Watermark
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /videolibrary/{id}/live/watermark (the `DeleteLiveWatermarkEndpointDeleteWatermark` operationId).
 	DeleteLiveWatermarkEndpointDeleteWatermarkWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteLiveWatermarkEndpointDeleteWatermarkResponse, error)
 
 	// AddLiveWatermarkEndpointAddWatermarkWithResponse Add Live Watermark
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22852,12 +24773,20 @@ type ClientWithResponsesInterface interface {
 
 	// RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBodyWithResponse Remove Allowed Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/removeAllowedReferrer (the `RemoveAllowedReferrerEndpointRemoveAllowedReferrer` operationId).
 	RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponse, error)
 
 	// RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithResponse Remove Allowed Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22866,12 +24795,20 @@ type ClientWithResponsesInterface interface {
 
 	// RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBodyWithResponse Remove Blocked Referer
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/removeBlockedReferrer (the `RemoveBlockedReferrerEndpointRemoveBlockedReferrer` operationId).
 	RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponse, error)
 
 	// RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithResponse Remove Blocked Referer
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22880,12 +24817,20 @@ type ClientWithResponsesInterface interface {
 
 	// ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyWithResponse Reset API Key
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/resetApiKey (the `ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey` operationId).
 	ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponse, error)
 
 	// ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyWithResponse Reset Read Only API Key
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22894,12 +24839,20 @@ type ClientWithResponsesInterface interface {
 
 	// ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretWithResponse Reset Webhook Signing Secret
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /videolibrary/{id}/resetWebhookSigningSecret (the `ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret` operationId).
 	ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponse, error)
 
 	// GetTranscribingStatisticsEndpointStatisticsWithResponse Get Video Library Transcribing Statistics
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Statistics`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22908,12 +24861,20 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteWatermarkEndpointDeleteWatermarkWithResponse Delete Watermark
 	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /videolibrary/{id}/watermark (the `DeleteWatermarkEndpointDeleteWatermark` operationId).
 	DeleteWatermarkEndpointDeleteWatermarkWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteWatermarkEndpointDeleteWatermarkResponse, error)
 
 	// AddWatermarkEndpointAddWatermarkWithResponse Add Watermark
+	//
+	// Scoped API key permission:
+	//
+	// - `VideoLibrary.Update`
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -24775,11 +26736,18 @@ type PullZonePublicIndexAllResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]PullZoneModel
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ApiErrorData
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r PullZonePublicIndexAllResponse) GetJSON200() *[]PullZoneModel {
 	return r.JSON200
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PullZonePublicIndexAllResponse) GetJSON429() *ApiErrorData {
+	return r.JSON429
 }
 
 // GetBody returns the raw response body bytes
@@ -27992,7 +29960,11 @@ func (c *ClientWithResponses) ApiKeyPublicGetApiKeysByAccountEndpointWithRespons
 
 // GetBillingDetailsEndpointGetBillingDetailsWithResponse Get Billing Details
 //
-// Get the billing status details.
+// # Get the billing status details
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28007,6 +29979,10 @@ func (c *ClientWithResponses) GetBillingDetailsEndpointGetBillingDetailsWithResp
 
 // GetAffiliateDetailsEndpointAffiliateDetailsWithResponse Get affiliate details
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /billing/affiliate (the `GetAffiliateDetailsEndpointAffiliateDetails` operationId).
@@ -28019,6 +29995,10 @@ func (c *ClientWithResponses) GetAffiliateDetailsEndpointAffiliateDetailsWithRes
 }
 
 // DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfWithResponse Download Payment Request Invoice PDF
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28033,6 +30013,10 @@ func (c *ClientWithResponses) DownloadPaymentRequestInvoicePdfEndpointDownloadPa
 
 // GetPaymentRequestsEndpointGetPaymentRequestsWithResponse Get Pending Payment Requests
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /billing/payment-requests (the `GetPaymentRequestsEndpointGetPaymentRequests` operationId).
@@ -28046,6 +30030,10 @@ func (c *ClientWithResponses) GetPaymentRequestsEndpointGetPaymentRequestsWithRe
 
 // GetBillingSummaryEndpointGetSummaryEndpointWithResponse Get Billing Summary
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /billing/summary (the `GetBillingSummaryEndpointGetSummaryEndpoint` operationId).
@@ -28058,6 +30046,10 @@ func (c *ClientWithResponses) GetBillingSummaryEndpointGetSummaryEndpointWithRes
 }
 
 // BillingSummaryPublicGetBillingSummaryPdfWithResponse Get Billing Summary Document
+//
+// Scoped API key permission:
+//
+// - `Billing.Read`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28085,6 +30077,11 @@ func (c *ClientWithResponses) CountriesPublicGetCountryListWithResponse(ctx cont
 
 // DnsZonePublicIndexWithResponse List DNS Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /dnszone (the `DnsZonePublicIndex` operationId).
@@ -28097,6 +30094,10 @@ func (c *ClientWithResponses) DnsZonePublicIndexWithResponse(ctx context.Context
 }
 
 // DnsZonePublicAddWithBodyWithResponse Add DNS Zone
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28111,6 +30112,10 @@ func (c *ClientWithResponses) DnsZonePublicAddWithBodyWithResponse(ctx context.C
 
 // DnsZonePublicAddWithResponse Add DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone (the `DnsZonePublicAdd` operationId).
@@ -28123,6 +30128,12 @@ func (c *ClientWithResponses) DnsZonePublicAddWithResponse(ctx context.Context, 
 }
 
 // DnsZonePublicCheckAvailabilityWithBodyWithResponse Check the DNS zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28137,6 +30148,12 @@ func (c *ClientWithResponses) DnsZonePublicCheckAvailabilityWithBodyWithResponse
 
 // DnsZonePublicCheckAvailabilityWithResponse Check the DNS zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/checkavailability (the `DnsZonePublicCheckAvailability` operationId).
@@ -28149,6 +30166,11 @@ func (c *ClientWithResponses) DnsZonePublicCheckAvailabilityWithResponse(ctx con
 }
 
 // TriggerDnsZoneRecordScanEndpointTriggerScanWithBodyWithResponse Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Update`
+// - `DnsZone.Create`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28163,6 +30185,11 @@ func (c *ClientWithResponses) TriggerDnsZoneRecordScanEndpointTriggerScanWithBod
 
 // TriggerDnsZoneRecordScanEndpointTriggerScanWithResponse Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Update`
+// - `DnsZone.Create`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
@@ -28175,6 +30202,10 @@ func (c *ClientWithResponses) TriggerDnsZoneRecordScanEndpointTriggerScanWithRes
 }
 
 // DnsZonePublicDeleteWithResponse Delete DNS Zone
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Delete`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28189,6 +30220,11 @@ func (c *ClientWithResponses) DnsZonePublicDeleteWithResponse(ctx context.Contex
 
 // DnsZonePublicIndex2WithResponse Get DNS Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /dnszone/{id} (the `DnsZonePublicIndex2` operationId).
@@ -28201,6 +30237,10 @@ func (c *ClientWithResponses) DnsZonePublicIndex2WithResponse(ctx context.Contex
 }
 
 // DnsZonePublicUpdateWithBodyWithResponse Update DNS Zones
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28215,6 +30255,10 @@ func (c *ClientWithResponses) DnsZonePublicUpdateWithBodyWithResponse(ctx contex
 
 // DnsZonePublicUpdateWithResponse Update DNS Zones
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/{id} (the `DnsZonePublicUpdate` operationId).
@@ -28227,6 +30271,10 @@ func (c *ClientWithResponses) DnsZonePublicUpdateWithResponse(ctx context.Contex
 }
 
 // ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneWithResponse Disable DNSSEC on a DNS Zone
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28241,6 +30289,10 @@ func (c *ClientWithResponses) ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneWit
 
 // ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneWithResponse Enable DNSSEC on a DNS Zone
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/{id}/dnssec (the `ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZone` operationId).
@@ -28254,6 +30306,11 @@ func (c *ClientWithResponses) ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneWith
 
 // DnsZonePublicExportWithResponse performs a GET /dnszone/{id}/export (the `DnsZonePublicExport` operationId) request.
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 func (c *ClientWithResponses) DnsZonePublicExportWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DnsZonePublicExportResponse, error) {
 	rsp, err := c.DnsZonePublicExport(ctx, id, reqEditors...)
@@ -28264,6 +30321,10 @@ func (c *ClientWithResponses) DnsZonePublicExportWithResponse(ctx context.Contex
 }
 
 // GetDnsZoneStatisticsEndpointStatisticsWithResponse Get DNS Query Statistics
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Statistics`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28278,6 +30339,10 @@ func (c *ClientWithResponses) GetDnsZoneStatisticsEndpointStatisticsWithResponse
 
 // DnsZonePublicIssueWildcardCertificateWithBodyWithResponse Issue new wildcard certificate
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/{zoneId}/certificate/issue (the `DnsZonePublicIssueWildcardCertificate` operationId).
@@ -28290,6 +30355,10 @@ func (c *ClientWithResponses) DnsZonePublicIssueWildcardCertificateWithBodyWithR
 }
 
 // DnsZonePublicIssueWildcardCertificateWithResponse Issue new wildcard certificate
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28304,6 +30373,10 @@ func (c *ClientWithResponses) DnsZonePublicIssueWildcardCertificateWithResponse(
 
 // DnsZonePublicImportWithResponse Import DNS Records
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/{zoneId}/import (the `DnsZonePublicImport` operationId).
@@ -28316,6 +30389,11 @@ func (c *ClientWithResponses) DnsZonePublicImportWithResponse(ctx context.Contex
 }
 
 // DnsZonePublicListDnsZoneRecordsWithResponse List DNS Zone Records
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28330,6 +30408,10 @@ func (c *ClientWithResponses) DnsZonePublicListDnsZoneRecordsWithResponse(ctx co
 
 // DnsZonePublicAddRecordWithBodyWithResponse Add DNS Record
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /dnszone/{zoneId}/records (the `DnsZonePublicAddRecord` operationId).
@@ -28342,6 +30424,10 @@ func (c *ClientWithResponses) DnsZonePublicAddRecordWithBodyWithResponse(ctx con
 }
 
 // DnsZonePublicAddRecordWithResponse Add DNS Record
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28356,6 +30442,11 @@ func (c *ClientWithResponses) DnsZonePublicAddRecordWithResponse(ctx context.Con
 
 // TriggerDnsZoneRecordScanEndpointGetLatestScanWithResponse Get the latest DNS record scan result for a DNS Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /dnszone/{zoneId}/records/scan (the `TriggerDnsZoneRecordScanEndpointGetLatestScan` operationId).
@@ -28368,6 +30459,10 @@ func (c *ClientWithResponses) TriggerDnsZoneRecordScanEndpointGetLatestScanWithR
 }
 
 // DnsZonePublicDeleteRecordWithResponse Delete DNS Record
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28382,6 +30477,10 @@ func (c *ClientWithResponses) DnsZonePublicDeleteRecordWithResponse(ctx context.
 
 // DnsZonePublicUpdateRecordWithBodyWithResponse Update DNS Record
 //
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /dnszone/{zoneId}/records/{id} (the `DnsZonePublicUpdateRecord` operationId).
@@ -28394,6 +30493,10 @@ func (c *ClientWithResponses) DnsZonePublicUpdateRecordWithBodyWithResponse(ctx 
 }
 
 // DnsZonePublicUpdateRecordWithResponse Update DNS Record
+//
+// Scoped API key permission:
+//
+// - `DnsZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28408,6 +30511,11 @@ func (c *ClientWithResponses) DnsZonePublicUpdateRecordWithResponse(ctx context.
 
 // LoadBalancerProfileEndpointGetLoadBalancersWithResponse Get the list of Load Balancer profiles
 //
+// Scoped API key permissions (any one of):
+//
+// - `LoadBalancer.Read`
+// - `LoadBalancer.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /loadbalancer (the `LoadBalancerProfileEndpointGetLoadBalancers` operationId).
@@ -28420,6 +30528,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointGetLoadBalancersWithRes
 }
 
 // LoadBalancerProfileEndpointCreateLoadBalancerProfileWithBodyWithResponse Create a new Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Create`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28434,6 +30546,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointCreateLoadBalancerProfi
 
 // LoadBalancerProfileEndpointCreateLoadBalancerProfileWithResponse Create a new Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Create`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer (the `LoadBalancerProfileEndpointCreateLoadBalancerProfile` operationId).
@@ -28446,6 +30562,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointCreateLoadBalancerProfi
 }
 
 // LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsWithResponse Get statistics roll-ups for all Load Balancers on the account
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28460,6 +30580,10 @@ func (c *ClientWithResponses) LoadBalancerStatisticsEndpointGetLoadBalancerAccou
 
 // LoadBalancerProfileEndpointDeleteLoadBalancerProfileWithResponse Delete a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Delete`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointDeleteLoadBalancerProfile` operationId).
@@ -28472,6 +30596,11 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointDeleteLoadBalancerProfi
 }
 
 // LoadBalancerProfileEndpointGetLoadBalancerWithResponse Get a Load Balancer profile
+//
+// Scoped API key permissions (any one of):
+//
+// - `LoadBalancer.Read`
+// - `LoadBalancer.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28486,6 +30615,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointGetLoadBalancerWithResp
 
 // LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithBodyWithResponse Update a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId} (the `LoadBalancerProfileEndpointUpdateLoadBalancerProfile` operationId).
@@ -28498,6 +30631,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointUpdateLoadBalancerProfi
 }
 
 // LoadBalancerProfileEndpointUpdateLoadBalancerProfileWithResponse Update a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28512,6 +30649,10 @@ func (c *ClientWithResponses) LoadBalancerProfileEndpointUpdateLoadBalancerProfi
 
 // LoadBalancerOriginGroupEndpointAddOriginGroupWithBodyWithResponse Add a new origin group to a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup (the `LoadBalancerOriginGroupEndpointAddOriginGroup` operationId).
@@ -28524,6 +30665,10 @@ func (c *ClientWithResponses) LoadBalancerOriginGroupEndpointAddOriginGroupWithB
 }
 
 // LoadBalancerOriginGroupEndpointAddOriginGroupWithResponse Add a new origin group to a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28538,6 +30683,10 @@ func (c *ClientWithResponses) LoadBalancerOriginGroupEndpointAddOriginGroupWithR
 
 // LoadBalancerOriginGroupEndpointDeleteOriginGroupWithResponse Delete an origin group from a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointDeleteOriginGroup` operationId).
@@ -28550,6 +30699,10 @@ func (c *ClientWithResponses) LoadBalancerOriginGroupEndpointDeleteOriginGroupWi
 }
 
 // LoadBalancerOriginGroupEndpointUpdateOriginGroupWithBodyWithResponse Update an origin group in a Load Balancer profile
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28564,6 +30717,10 @@ func (c *ClientWithResponses) LoadBalancerOriginGroupEndpointUpdateOriginGroupWi
 
 // LoadBalancerOriginGroupEndpointUpdateOriginGroupWithResponse Update an origin group in a Load Balancer profile
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{id} (the `LoadBalancerOriginGroupEndpointUpdateOriginGroup` operationId).
@@ -28576,6 +30733,10 @@ func (c *ClientWithResponses) LoadBalancerOriginGroupEndpointUpdateOriginGroupWi
 }
 
 // LoadBalancerOriginEndpointAddOriginWithBodyWithResponse Add a new origin to an origin group
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28590,6 +30751,10 @@ func (c *ClientWithResponses) LoadBalancerOriginEndpointAddOriginWithBodyWithRes
 
 // LoadBalancerOriginEndpointAddOriginWithResponse Add a new origin to an origin group
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin (the `LoadBalancerOriginEndpointAddOrigin` operationId).
@@ -28602,6 +30767,10 @@ func (c *ClientWithResponses) LoadBalancerOriginEndpointAddOriginWithResponse(ct
 }
 
 // LoadBalancerOriginEndpointDeleteOriginWithResponse Delete an origin from an origin group
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28616,6 +30785,10 @@ func (c *ClientWithResponses) LoadBalancerOriginEndpointDeleteOriginWithResponse
 
 // LoadBalancerOriginEndpointUpdateOriginWithBodyWithResponse Update an existing origin
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId} (the `LoadBalancerOriginEndpointUpdateOrigin` operationId).
@@ -28628,6 +30801,10 @@ func (c *ClientWithResponses) LoadBalancerOriginEndpointUpdateOriginWithBodyWith
 }
 
 // LoadBalancerOriginEndpointUpdateOriginWithResponse Update an existing origin
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28642,6 +30819,10 @@ func (c *ClientWithResponses) LoadBalancerOriginEndpointUpdateOriginWithResponse
 
 // LoadBalancerStatisticsEndpointGetAttachedPullZonesWithResponse Get the pull zones attached to a Load Balancer
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /loadbalancer/{loadBalancerId}/pullzones (the `LoadBalancerStatisticsEndpointGetAttachedPullZones` operationId).
@@ -28654,6 +30835,10 @@ func (c *ClientWithResponses) LoadBalancerStatisticsEndpointGetAttachedPullZones
 }
 
 // LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsWithResponse Get Load Balancer statistics
+//
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28668,6 +30853,10 @@ func (c *ClientWithResponses) LoadBalancerStatisticsEndpointGetLoadBalancerStati
 
 // LoadBalancerUsageEndpointGetLoadBalancerUsageWithResponse Get current-period request usage and pricing for a Load Balancer
 //
+// Scoped API key permission:
+//
+// - `LoadBalancer.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /loadbalancer/{loadBalancerId}/usage (the `LoadBalancerUsageEndpointGetLoadBalancerUsage` operationId).
@@ -28680,6 +30869,11 @@ func (c *ClientWithResponses) LoadBalancerUsageEndpointGetLoadBalancerUsageWithR
 }
 
 // PullZonePublicIndexAllWithResponse List Pull Zones
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28694,6 +30888,10 @@ func (c *ClientWithResponses) PullZonePublicIndexAllWithResponse(ctx context.Con
 
 // PullZonePublicAddWithBodyWithResponse Add Pull Zone
 //
+// Scoped API key permission:
+//
+// - `PullZone.Create`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone (the `PullZonePublicAdd` operationId).
@@ -28706,6 +30904,10 @@ func (c *ClientWithResponses) PullZonePublicAddWithBodyWithResponse(ctx context.
 }
 
 // PullZonePublicAddWithResponse Add Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Create`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28720,6 +30922,12 @@ func (c *ClientWithResponses) PullZonePublicAddWithResponse(ctx context.Context,
 
 // PullZonePublicCheckAvailabilityWithBodyWithResponse Check the pull zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+// - `PullZone.Create`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/checkavailability (the `PullZonePublicCheckAvailability` operationId).
@@ -28732,6 +30940,12 @@ func (c *ClientWithResponses) PullZonePublicCheckAvailabilityWithBodyWithRespons
 }
 
 // PullZonePublicCheckAvailabilityWithResponse Check the pull zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+// - `PullZone.Create`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28746,6 +30960,10 @@ func (c *ClientWithResponses) PullZonePublicCheckAvailabilityWithResponse(ctx co
 
 // PullZonePublicCompleteExternalDnsCertificateWithBodyWithResponse Complete External DNS Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/completeExternalDnsCertificate (the `PullZonePublicCompleteExternalDnsCertificate` operationId).
@@ -28758,6 +30976,10 @@ func (c *ClientWithResponses) PullZonePublicCompleteExternalDnsCertificateWithBo
 }
 
 // PullZonePublicCompleteExternalDnsCertificateWithResponse Complete External DNS Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28772,6 +30994,10 @@ func (c *ClientWithResponses) PullZonePublicCompleteExternalDnsCertificateWithRe
 
 // PullZonePublicCompleteExternalHttpCertificateWithBodyWithResponse Complete External HTTP Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/completeExternalHttpCertificate (the `PullZonePublicCompleteExternalHttpCertificate` operationId).
@@ -28784,6 +31010,10 @@ func (c *ClientWithResponses) PullZonePublicCompleteExternalHttpCertificateWithB
 }
 
 // PullZonePublicCompleteExternalHttpCertificateWithResponse Complete External HTTP Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28798,6 +31028,11 @@ func (c *ClientWithResponses) PullZonePublicCompleteExternalHttpCertificateWithR
 
 // PullZonePublicCountWithResponse Count Pull Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/count (the `PullZonePublicCount` operationId).
@@ -28810,6 +31045,10 @@ func (c *ClientWithResponses) PullZonePublicCountWithResponse(ctx context.Contex
 }
 
 // PullZonePublicLoadFreeCertificateWithResponse Load Free Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28824,6 +31063,10 @@ func (c *ClientWithResponses) PullZonePublicLoadFreeCertificateWithResponse(ctx 
 
 // PullZonePublicRequestExternalDnsCertificateWithBodyWithResponse Request External DNS Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/requestExternalDnsCertificate (the `PullZonePublicRequestExternalDnsCertificate` operationId).
@@ -28836,6 +31079,10 @@ func (c *ClientWithResponses) PullZonePublicRequestExternalDnsCertificateWithBod
 }
 
 // PullZonePublicRequestExternalDnsCertificateWithResponse Request External DNS Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28850,6 +31097,10 @@ func (c *ClientWithResponses) PullZonePublicRequestExternalDnsCertificateWithRes
 
 // PullZonePublicRequestExternalHttpCertificateWithBodyWithResponse Request External HTTP Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/requestExternalHttpCertificate (the `PullZonePublicRequestExternalHttpCertificate` operationId).
@@ -28862,6 +31113,10 @@ func (c *ClientWithResponses) PullZonePublicRequestExternalHttpCertificateWithBo
 }
 
 // PullZonePublicRequestExternalHttpCertificateWithResponse Request External HTTP Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28876,6 +31131,11 @@ func (c *ClientWithResponses) PullZonePublicRequestExternalHttpCertificateWithRe
 
 // ListPullZoneTagsEndpointListTagsWithResponse List Tags Across Pull Zones
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/tags (the `ListPullZoneTagsEndpointListTags` operationId).
@@ -28888,6 +31148,10 @@ func (c *ClientWithResponses) ListPullZoneTagsEndpointListTagsWithResponse(ctx c
 }
 
 // PullZonePublicDeleteWithResponse Delete Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Delete`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -28902,6 +31166,11 @@ func (c *ClientWithResponses) PullZonePublicDeleteWithResponse(ctx context.Conte
 
 // PullZonePublicIndexWithResponse Get Pull Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/{id} (the `PullZonePublicIndex` operationId).
@@ -28914,6 +31183,10 @@ func (c *ClientWithResponses) PullZonePublicIndexWithResponse(ctx context.Contex
 }
 
 // PullZonePublicUpdatePullZoneWithBodyWithResponse Update Pull Zone
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28928,6 +31201,10 @@ func (c *ClientWithResponses) PullZonePublicUpdatePullZoneWithBodyWithResponse(c
 
 // PullZonePublicUpdatePullZoneWithResponse Update Pull Zone
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id} (the `PullZonePublicUpdatePullZone` operationId).
@@ -28940,6 +31217,10 @@ func (c *ClientWithResponses) PullZonePublicUpdatePullZoneWithResponse(ctx conte
 }
 
 // PullZonePublicAddAllowedReferrerWithBodyWithResponse Add Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28954,6 +31235,10 @@ func (c *ClientWithResponses) PullZonePublicAddAllowedReferrerWithBodyWithRespon
 
 // PullZonePublicAddAllowedReferrerWithResponse Add Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/addAllowedReferrer (the `PullZonePublicAddAllowedReferrer` operationId).
@@ -28966,6 +31251,10 @@ func (c *ClientWithResponses) PullZonePublicAddAllowedReferrerWithResponse(ctx c
 }
 
 // PullZonePublicAddBlockedIpWithBodyWithResponse Add Blocked IP
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -28980,6 +31269,10 @@ func (c *ClientWithResponses) PullZonePublicAddBlockedIpWithBodyWithResponse(ctx
 
 // PullZonePublicAddBlockedIpWithResponse Add Blocked IP
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/addBlockedIp (the `PullZonePublicAddBlockedIp` operationId).
@@ -28992,6 +31285,10 @@ func (c *ClientWithResponses) PullZonePublicAddBlockedIpWithResponse(ctx context
 }
 
 // PullZonePublicAddBlockedReferrerWithBodyWithResponse Add Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29006,6 +31303,10 @@ func (c *ClientWithResponses) PullZonePublicAddBlockedReferrerWithBodyWithRespon
 
 // PullZonePublicAddBlockedReferrerWithResponse Add Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/addBlockedReferrer (the `PullZonePublicAddBlockedReferrer` operationId).
@@ -29018,6 +31319,10 @@ func (c *ClientWithResponses) PullZonePublicAddBlockedReferrerWithResponse(ctx c
 }
 
 // PullZonePublicAddCertificateWithBodyWithResponse Add Custom Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29032,6 +31337,10 @@ func (c *ClientWithResponses) PullZonePublicAddCertificateWithBodyWithResponse(c
 
 // PullZonePublicAddCertificateWithResponse Add Custom Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/addCertificate (the `PullZonePublicAddCertificate` operationId).
@@ -29044,6 +31353,10 @@ func (c *ClientWithResponses) PullZonePublicAddCertificateWithResponse(ctx conte
 }
 
 // PullZonePublicAddHostnameWithBodyWithResponse Add Custom Hostname
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29058,6 +31371,10 @@ func (c *ClientWithResponses) PullZonePublicAddHostnameWithBodyWithResponse(ctx 
 
 // PullZonePublicAddHostnameWithResponse Add Custom Hostname
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/addHostname (the `PullZonePublicAddHostname` operationId).
@@ -29070,6 +31387,11 @@ func (c *ClientWithResponses) PullZonePublicAddHostnameWithResponse(ctx context.
 }
 
 // PullZonePublicPurgeCachePostByTagWithBodyWithResponse Purge Cache
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29084,6 +31406,11 @@ func (c *ClientWithResponses) PullZonePublicPurgeCachePostByTagWithBodyWithRespo
 
 // PullZonePublicPurgeCachePostByTagWithResponse Purge Cache
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/purgeCache (the `PullZonePublicPurgeCachePostByTag` operationId).
@@ -29096,6 +31423,10 @@ func (c *ClientWithResponses) PullZonePublicPurgeCachePostByTagWithResponse(ctx 
 }
 
 // PullZonePublicRemoveAllowedReferrerWithBodyWithResponse Remove Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29110,6 +31441,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveAllowedReferrerWithBodyWithRes
 
 // PullZonePublicRemoveAllowedReferrerWithResponse Remove Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/removeAllowedReferrer (the `PullZonePublicRemoveAllowedReferrer` operationId).
@@ -29122,6 +31457,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveAllowedReferrerWithResponse(ct
 }
 
 // PullZonePublicRemoveBlockedIpWithBodyWithResponse Remove Blocked IP
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29136,6 +31475,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveBlockedIpWithBodyWithResponse(
 
 // PullZonePublicRemoveBlockedIpWithResponse Remove Blocked IP
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/removeBlockedIp (the `PullZonePublicRemoveBlockedIp` operationId).
@@ -29148,6 +31491,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveBlockedIpWithResponse(ctx cont
 }
 
 // PullZonePublicRemoveBlockedReferrerWithBodyWithResponse Remove Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29162,6 +31509,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveBlockedReferrerWithBodyWithRes
 
 // PullZonePublicRemoveBlockedReferrerWithResponse Remove Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/removeBlockedReferrer (the `PullZonePublicRemoveBlockedReferrer` operationId).
@@ -29174,6 +31525,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveBlockedReferrerWithResponse(ct
 }
 
 // PullZonePublicRemoveCertificateWithBodyWithResponse Remove Certificate
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29188,6 +31543,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveCertificateWithBodyWithRespons
 
 // PullZonePublicRemoveCertificateWithResponse Remove Certificate
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /pullzone/{id}/removeCertificate (the `PullZonePublicRemoveCertificate` operationId).
@@ -29200,6 +31559,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveCertificateWithResponse(ctx co
 }
 
 // PullZonePublicRemoveHostnameWithBodyWithResponse Remove Custom Hostname
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29214,6 +31577,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveHostnameWithBodyWithResponse(c
 
 // PullZonePublicRemoveHostnameWithResponse Remove Custom Hostname
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /pullzone/{id}/removeHostname (the `PullZonePublicRemoveHostname` operationId).
@@ -29226,6 +31593,10 @@ func (c *ClientWithResponses) PullZonePublicRemoveHostnameWithResponse(ctx conte
 }
 
 // ResetSecurityKeyEndpointResetSecurityKeyWithBodyWithResponse Reset Token Key
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29240,6 +31611,10 @@ func (c *ClientWithResponses) ResetSecurityKeyEndpointResetSecurityKeyWithBodyWi
 
 // ResetSecurityKeyEndpointResetSecurityKeyWithResponse Reset Token Key
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/resetSecurityKey (the `ResetSecurityKeyEndpointResetSecurityKey` operationId).
@@ -29252,6 +31627,10 @@ func (c *ClientWithResponses) ResetSecurityKeyEndpointResetSecurityKeyWithRespon
 }
 
 // PullZonePublicSetForceSSLWithBodyWithResponse Set Force SSL
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29266,6 +31645,10 @@ func (c *ClientWithResponses) PullZonePublicSetForceSSLWithBodyWithResponse(ctx 
 
 // PullZonePublicSetForceSSLWithResponse Set Force SSL
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/setForceSSL (the `PullZonePublicSetForceSSL` operationId).
@@ -29278,6 +31661,10 @@ func (c *ClientWithResponses) PullZonePublicSetForceSSLWithResponse(ctx context.
 }
 
 // RemovePullZoneTagsEndpointRemoveTagsWithResponse Remove Pull Zone Tags
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29292,6 +31679,11 @@ func (c *ClientWithResponses) RemovePullZoneTagsEndpointRemoveTagsWithResponse(c
 
 // GetPullZoneTagsEndpointGetTagsWithResponse List Pull Zone Tags
 //
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Read`
+// - `PullZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/{id}/tags (the `GetPullZoneTagsEndpointGetTags` operationId).
@@ -29304,6 +31696,10 @@ func (c *ClientWithResponses) GetPullZoneTagsEndpointGetTagsWithResponse(ctx con
 }
 
 // AddPullZoneTagsEndpointAddTagsWithBodyWithResponse Add Pull Zone Tags
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29318,6 +31714,10 @@ func (c *ClientWithResponses) AddPullZoneTagsEndpointAddTagsWithBodyWithResponse
 
 // AddPullZoneTagsEndpointAddTagsWithResponse Add Pull Zone Tags
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/tags (the `AddPullZoneTagsEndpointAddTags` operationId).
@@ -29330,6 +31730,10 @@ func (c *ClientWithResponses) AddPullZoneTagsEndpointAddTagsWithResponse(ctx con
 }
 
 // PullZonePublicUpdatePrivateKeyTypeWithBodyWithResponse Change hostname private key type
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29344,6 +31748,10 @@ func (c *ClientWithResponses) PullZonePublicUpdatePrivateKeyTypeWithBodyWithResp
 
 // PullZonePublicUpdatePrivateKeyTypeWithResponse Change hostname private key type
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{id}/updatePrivateKeyType (the `PullZonePublicUpdatePrivateKeyType` operationId).
@@ -29356,6 +31764,10 @@ func (c *ClientWithResponses) PullZonePublicUpdatePrivateKeyTypeWithResponse(ctx
 }
 
 // PullZonePublicAddEdgeRuleWithBodyWithResponse Add/Update Edge Rule
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29370,6 +31782,10 @@ func (c *ClientWithResponses) PullZonePublicAddEdgeRuleWithBodyWithResponse(ctx 
 
 // PullZonePublicAddEdgeRuleWithResponse Add/Update Edge Rule
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{pullZoneId}/edgerules/addOrUpdate (the `PullZonePublicAddEdgeRule` operationId).
@@ -29382,6 +31798,10 @@ func (c *ClientWithResponses) PullZonePublicAddEdgeRuleWithResponse(ctx context.
 }
 
 // PullZonePublicDeleteEdgeRuleWithResponse Delete Edge Rule
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29396,6 +31816,10 @@ func (c *ClientWithResponses) PullZonePublicDeleteEdgeRuleWithResponse(ctx conte
 
 // PullZonePublicSetEdgeRuleEnabledWithBodyWithResponse Set Edge Rule Enabled
 //
+// Scoped API key permission:
+//
+// - `PullZone.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled (the `PullZonePublicSetEdgeRuleEnabled` operationId).
@@ -29408,6 +31832,10 @@ func (c *ClientWithResponses) PullZonePublicSetEdgeRuleEnabledWithBodyWithRespon
 }
 
 // PullZonePublicSetEdgeRuleEnabledWithResponse Set Edge Rule Enabled
+//
+// Scoped API key permission:
+//
+// - `PullZone.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29422,6 +31850,10 @@ func (c *ClientWithResponses) PullZonePublicSetEdgeRuleEnabledWithResponse(ctx c
 
 // GetOptimizerStatisticsEndpointGetOptimizerStatisticsWithResponse Get optimizer statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/{pullZoneId}/optimizer/statistics (the `GetOptimizerStatisticsEndpointGetOptimizerStatistics` operationId).
@@ -29434,6 +31866,10 @@ func (c *ClientWithResponses) GetOptimizerStatisticsEndpointGetOptimizerStatisti
 }
 
 // GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsWithResponse Get Origin Shield Queue Statistics
+//
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29448,6 +31884,10 @@ func (c *ClientWithResponses) GetOriginShieldConcurrencyStatisticsEndpointGetOri
 
 // GetSafeHopStatisticsEndpointGetSafeHopStatisticsWithResponse Get SafeHop Statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /pullzone/{pullZoneId}/safehop/statistics (the `GetSafeHopStatisticsEndpointGetSafeHopStatistics` operationId).
@@ -29460,6 +31900,11 @@ func (c *ClientWithResponses) GetSafeHopStatisticsEndpointGetSafeHopStatisticsWi
 }
 
 // PurgePublicIndexPostWithResponse Purge URL
+//
+// Scoped API key permissions (any one of):
+//
+// - `PullZone.Update`
+// - `PullZone.Purge`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29500,6 +31945,10 @@ func (c *ClientWithResponses) SearchPublicGlobalSearchEndpointWithResponse(ctx c
 
 // StatisticsPublicGetStatisticsWithResponse Get Statistics
 //
+// Scoped API key permission:
+//
+// - `PullZone.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /statistics (the `StatisticsPublicGetStatistics` operationId).
@@ -29512,6 +31961,11 @@ func (c *ClientWithResponses) StatisticsPublicGetStatisticsWithResponse(ctx cont
 }
 
 // StorageZonePublicIndexAllWithResponse List Storage Zones
+//
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29526,6 +31980,10 @@ func (c *ClientWithResponses) StorageZonePublicIndexAllWithResponse(ctx context.
 
 // StorageZonePublicAddWithBodyWithResponse Add Storage Zone
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Create`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /storagezone (the `StorageZonePublicAdd` operationId).
@@ -29538,6 +31996,10 @@ func (c *ClientWithResponses) StorageZonePublicAddWithBodyWithResponse(ctx conte
 }
 
 // StorageZonePublicAddWithResponse Add Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Create`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29552,6 +32014,12 @@ func (c *ClientWithResponses) StorageZonePublicAddWithResponse(ctx context.Conte
 
 // StorageZonePublicCheckAvailabilityWithBodyWithResponse Check the storage zone availability
 //
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+// - `StorageZone.Create`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /storagezone/checkavailability (the `StorageZonePublicCheckAvailability` operationId).
@@ -29564,6 +32032,12 @@ func (c *ClientWithResponses) StorageZonePublicCheckAvailabilityWithBodyWithResp
 }
 
 // StorageZonePublicCheckAvailabilityWithResponse Check the storage zone availability
+//
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+// - `StorageZone.Create`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29591,6 +32065,10 @@ func (c *ClientWithResponses) StorageZonePublicGetStorageZoneRegionsWithResponse
 
 // StorageZonePublicResetReadOnlyPasswordWithResponse Reset Read-Only Password
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /storagezone/resetReadOnlyPassword (the `StorageZonePublicResetReadOnlyPassword` operationId).
@@ -29603,6 +32081,10 @@ func (c *ClientWithResponses) StorageZonePublicResetReadOnlyPasswordWithResponse
 }
 
 // StorageZonePublicDeleteWithResponse Delete Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Delete`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29617,6 +32099,11 @@ func (c *ClientWithResponses) StorageZonePublicDeleteWithResponse(ctx context.Co
 
 // StorageZonePublicIndexWithResponse Get Storage Zone
 //
+// Scoped API key permissions (any one of):
+//
+// - `StorageZone.Read`
+// - `StorageZone.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /storagezone/{id} (the `StorageZonePublicIndex` operationId).
@@ -29629,6 +32116,10 @@ func (c *ClientWithResponses) StorageZonePublicIndexWithResponse(ctx context.Con
 }
 
 // StorageZonePublicUpdateWithBodyWithResponse Update Storage Zone
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29643,6 +32134,10 @@ func (c *ClientWithResponses) StorageZonePublicUpdateWithBodyWithResponse(ctx co
 
 // StorageZonePublicUpdateWithResponse Update Storage Zone
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /storagezone/{id} (the `StorageZonePublicUpdate` operationId).
@@ -29655,6 +32150,10 @@ func (c *ClientWithResponses) StorageZonePublicUpdateWithResponse(ctx context.Co
 }
 
 // StorageZonePublicResetPasswordWithResponse Reset Password
+//
+// Scoped API key permission:
+//
+// - `StorageZone.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29669,6 +32168,10 @@ func (c *ClientWithResponses) StorageZonePublicResetPasswordWithResponse(ctx con
 
 // GetStoragezoneStatisticsEndpointStorageZoneStatisticsWithResponse Get Storage Zone Statistics
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /storagezone/{id}/statistics (the `GetStoragezoneStatisticsEndpointStorageZoneStatistics` operationId).
@@ -29682,6 +32185,10 @@ func (c *ClientWithResponses) GetStoragezoneStatisticsEndpointStorageZoneStatist
 
 // GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsWithResponse Get Storage Zone Egress Statistics
 //
+// Scoped API key permission:
+//
+// - `StorageZone.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /storagezone/{id}/statistics/egress (the `GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatistics` operationId).
@@ -29694,6 +32201,10 @@ func (c *ClientWithResponses) GetStoragezoneEgressStatisticsEndpointStorageZoneE
 }
 
 // GetUserAuditLogEndpointGetUserAuditLogWithResponse performs a GET /user/audit/{date} (the `GetUserAuditLogEndpointGetUserAuditLog` operationId) request.
+//
+// Scoped API key permission:
+//
+// - `AuditLog.Read`
 //
 // Returns a wrapper object for the known response body format(s).
 func (c *ClientWithResponses) GetUserAuditLogEndpointGetUserAuditLogWithResponse(ctx context.Context, date time.Time, params *GetUserAuditLogEndpointGetUserAuditLogParams, reqEditors ...RequestEditorFn) (*GetUserAuditLogEndpointGetUserAuditLogResponse, error) {
@@ -29736,6 +32247,10 @@ func (c *ClientWithResponses) CloseAccountEndpointCloseAccountWithResponse(ctx c
 
 // GetPriceEstimationEndpointGetPriceEstimationWithResponse Get active price for a resource and optionally cost estimate if usage amount provided
 //
+// Scoped API key permission:
+//
+// - `Billing.Read`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/pricing/{source}/{resourceId} (the `GetPriceEstimationEndpointGetPriceEstimation` operationId).
@@ -29748,6 +32263,11 @@ func (c *ClientWithResponses) GetPriceEstimationEndpointGetPriceEstimationWithRe
 }
 
 // ListVideoLibrariesEndpointListVideoLibrariesWithResponse List Video Libraries
+//
+// Scoped API key permissions (any one of):
+//
+// - `VideoLibrary.Read`
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29762,6 +32282,10 @@ func (c *ClientWithResponses) ListVideoLibrariesEndpointListVideoLibrariesWithRe
 
 // AddVideoLibraryEndpointAddVideoLibraryWithBodyWithResponse Add Video Library
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Create`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary (the `AddVideoLibraryEndpointAddVideoLibrary` operationId).
@@ -29774,6 +32298,10 @@ func (c *ClientWithResponses) AddVideoLibraryEndpointAddVideoLibraryWithBodyWith
 }
 
 // AddVideoLibraryEndpointAddVideoLibraryWithResponse Add Video Library
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Create`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29801,6 +32329,10 @@ func (c *ClientWithResponses) GetVideoLibraryLanguagesEndpointGetVideoLibraryLan
 
 // DeleteVideoLibraryEndpointDeleteVideoLibraryWithResponse Delete Video Library
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Delete`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /videolibrary/{id} (the `DeleteVideoLibraryEndpointDeleteVideoLibrary` operationId).
@@ -29813,6 +32345,11 @@ func (c *ClientWithResponses) DeleteVideoLibraryEndpointDeleteVideoLibraryWithRe
 }
 
 // GetVideoLibraryEndpointGetVideoLibraryWithResponse Get Video Library
+//
+// Scoped API key permissions (any one of):
+//
+// - `VideoLibrary.Read`
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29827,6 +32364,10 @@ func (c *ClientWithResponses) GetVideoLibraryEndpointGetVideoLibraryWithResponse
 
 // UpdateVideoLibraryEndpointUpdateVideoLibraryWithBodyWithResponse Update Video Library
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id} (the `UpdateVideoLibraryEndpointUpdateVideoLibrary` operationId).
@@ -29839,6 +32380,10 @@ func (c *ClientWithResponses) UpdateVideoLibraryEndpointUpdateVideoLibraryWithBo
 }
 
 // UpdateVideoLibraryEndpointUpdateVideoLibraryWithResponse Update Video Library
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29853,6 +32398,10 @@ func (c *ClientWithResponses) UpdateVideoLibraryEndpointUpdateVideoLibraryWithRe
 
 // AddAllowedReferrerEndpointAddAllowedReferrerWithBodyWithResponse Add Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/addAllowedReferrer (the `AddAllowedReferrerEndpointAddAllowedReferrer` operationId).
@@ -29865,6 +32414,10 @@ func (c *ClientWithResponses) AddAllowedReferrerEndpointAddAllowedReferrerWithBo
 }
 
 // AddAllowedReferrerEndpointAddAllowedReferrerWithResponse Add Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29879,6 +32432,10 @@ func (c *ClientWithResponses) AddAllowedReferrerEndpointAddAllowedReferrerWithRe
 
 // AddBlockedReferrerEndpointAddBlockedReferrerWithBodyWithResponse Add Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/addBlockedReferrer (the `AddBlockedReferrerEndpointAddBlockedReferrer` operationId).
@@ -29891,6 +32448,10 @@ func (c *ClientWithResponses) AddBlockedReferrerEndpointAddBlockedReferrerWithBo
 }
 
 // AddBlockedReferrerEndpointAddBlockedReferrerWithResponse Add Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -29905,6 +32466,10 @@ func (c *ClientWithResponses) AddBlockedReferrerEndpointAddBlockedReferrerWithRe
 
 // GetDrmStatisticsEndpointStatisticsWithResponse Get Video Library DRM Statistics
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Statistics`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /videolibrary/{id}/drm/statistics (the `GetDrmStatisticsEndpointStatistics` operationId).
@@ -29917,6 +32482,10 @@ func (c *ClientWithResponses) GetDrmStatisticsEndpointStatisticsWithResponse(ctx
 }
 
 // ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyWithResponse Reset Live Auto Create Stream Key
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29931,6 +32500,10 @@ func (c *ClientWithResponses) ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoC
 
 // DeleteLiveThumbnailEndpointDeleteThumbnailWithResponse Delete Live Thumbnail
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /videolibrary/{id}/live/thumbnail (the `DeleteLiveThumbnailEndpointDeleteThumbnail` operationId).
@@ -29943,6 +32516,10 @@ func (c *ClientWithResponses) DeleteLiveThumbnailEndpointDeleteThumbnailWithResp
 }
 
 // AddLiveThumbnailEndpointAddThumbnailWithResponse Add Live Thumbnail
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29957,6 +32534,10 @@ func (c *ClientWithResponses) AddLiveThumbnailEndpointAddThumbnailWithResponse(c
 
 // DeleteLiveWatermarkEndpointDeleteWatermarkWithResponse Delete Live Watermark
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /videolibrary/{id}/live/watermark (the `DeleteLiveWatermarkEndpointDeleteWatermark` operationId).
@@ -29969,6 +32550,10 @@ func (c *ClientWithResponses) DeleteLiveWatermarkEndpointDeleteWatermarkWithResp
 }
 
 // AddLiveWatermarkEndpointAddWatermarkWithResponse Add Live Watermark
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -29983,6 +32568,10 @@ func (c *ClientWithResponses) AddLiveWatermarkEndpointAddWatermarkWithResponse(c
 
 // RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithBodyWithResponse Remove Allowed Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/removeAllowedReferrer (the `RemoveAllowedReferrerEndpointRemoveAllowedReferrer` operationId).
@@ -29995,6 +32584,10 @@ func (c *ClientWithResponses) RemoveAllowedReferrerEndpointRemoveAllowedReferrer
 }
 
 // RemoveAllowedReferrerEndpointRemoveAllowedReferrerWithResponse Remove Allowed Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -30009,6 +32602,10 @@ func (c *ClientWithResponses) RemoveAllowedReferrerEndpointRemoveAllowedReferrer
 
 // RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithBodyWithResponse Remove Blocked Referer
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/removeBlockedReferrer (the `RemoveBlockedReferrerEndpointRemoveBlockedReferrer` operationId).
@@ -30021,6 +32618,10 @@ func (c *ClientWithResponses) RemoveBlockedReferrerEndpointRemoveBlockedReferrer
 }
 
 // RemoveBlockedReferrerEndpointRemoveBlockedReferrerWithResponse Remove Blocked Referer
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -30035,6 +32636,10 @@ func (c *ClientWithResponses) RemoveBlockedReferrerEndpointRemoveBlockedReferrer
 
 // ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyWithResponse Reset API Key
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/resetApiKey (the `ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKey` operationId).
@@ -30047,6 +32652,10 @@ func (c *ClientWithResponses) ResetVideoLibraryApiKeyEndpointResetVideoLibraryAp
 }
 
 // ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyWithResponse Reset Read Only API Key
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -30061,6 +32670,10 @@ func (c *ClientWithResponses) ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoL
 
 // ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretWithResponse Reset Webhook Signing Secret
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /videolibrary/{id}/resetWebhookSigningSecret (the `ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecret` operationId).
@@ -30073,6 +32686,10 @@ func (c *ClientWithResponses) ResetVideoLibraryWebhookSigningSecretEndpointReset
 }
 
 // GetTranscribingStatisticsEndpointStatisticsWithResponse Get Video Library Transcribing Statistics
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Statistics`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -30087,6 +32704,10 @@ func (c *ClientWithResponses) GetTranscribingStatisticsEndpointStatisticsWithRes
 
 // DeleteWatermarkEndpointDeleteWatermarkWithResponse Delete Watermark
 //
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /videolibrary/{id}/watermark (the `DeleteWatermarkEndpointDeleteWatermark` operationId).
@@ -30099,6 +32720,10 @@ func (c *ClientWithResponses) DeleteWatermarkEndpointDeleteWatermarkWithResponse
 }
 
 // AddWatermarkEndpointAddWatermarkWithResponse Add Watermark
+//
+// Scoped API key permission:
+//
+// - `VideoLibrary.Update`
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -31653,6 +34278,13 @@ func ParsePullZonePublicIndexAllResponse(rsp *http.Response) (*PullZonePublicInd
 
 	case rsp.StatusCode == 401:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case rsp.StatusCode == 500:
 		break // No content-type
