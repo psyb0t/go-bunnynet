@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.0, 2026-12-04
+
+- Added the scoped API key endpoints: `GET /apikey/scoped` (`Client.ListScopedApiKeysEndpointListScopedApiKeys`), `POST /apikey/scoped` (`Client.CreateScopedApiKeyEndpointCreateScopedApiKey` and `CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody`), `GET /apikey/scoped/permissions` (`Client.GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions`), `GET /apikey/scoped/{id}` (`Client.GetScopedApiKeyEndpointGetScopedApiKey`), `DELETE /apikey/scoped/{id}` (`Client.DeleteScopedApiKeyEndpointDeleteScopedApiKey`) and `POST /apikey/scoped/{id}/copy` (`Client.CopyScopedApiKeyEndpointCopyScopedApiKey` and `CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody`).
+- Added the matching `ClientWithResponses` methods with the `WithResponse` suffix, the request builders such as `NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequest`, the `Parse...Response` functions and the `...Response` types for each operation.
+- Added the models `CreateScopedApiKeyRequest`, `CreateScopedApiKeyResponse`, `CopyScopedApiKeyRequest`, `GetScopedApiKeyResponse`, `ScopedPermissionInfo`, `ScopedResourceNameResponse`, `ScopedResourceTypeInfo` and `PaginationListModelOfGetScopedApiKeyResponse`, the parameter type `ListScopedApiKeysEndpointListScopedApiKeysParams`, and the aliases `CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody` and `CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody`.
+- `ClientInterface` and `ClientWithResponsesInterface` gain the new methods. Code that implements or mocks these interfaces must add them.
+
 ## v0.6.0, 2026-12-03
 
 - Removed the `PullZoneOriginTypeStreamLibrary` constant (value 8) from `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns false for 8. Code that references the constant must change.

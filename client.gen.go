@@ -2019,6 +2019,30 @@ type CloseAccountResponseModel struct {
 	Success *bool   `json:"Success,omitempty"`
 }
 
+// CopyScopedApiKeyRequest defines model for CopyScopedApiKeyRequest.
+type CopyScopedApiKeyRequest struct {
+	// Description An optional description for the key. Leave null or omit to fall back to the source key's description; send an empty string to clear it.
+	Description *string `json:"Description,omitempty"`
+
+	// Expiry The UTC date and time after which the key can no longer be used. Must be in the future. Leave null or omit to fall back to the source key's expiry.
+	Expiry *time.Time `json:"Expiry,omitempty"`
+
+	// GlobalAllow Grants full admin on every resource, letting this key stand in for a legacy API key. Leave null or omit to fall back to the source key's GlobalAllow setting.
+	GlobalAllow *bool `json:"GlobalAllow,omitempty"`
+
+	// Name A name for the new key, unique on the account. Compared trimmed and case-insensitively.
+	Name string `json:"Name"`
+
+	// Permissions The list of permission scopes granted to this key, e.g. "EdgeScript.Read". Leave null or omit to fall back to the source key's permissions; send an empty array to grant none.
+	Permissions *[]string `json:"Permissions,omitempty"`
+
+	// Resources Limits the key's permissions to specific resources, keyed by resource type. Merged with the source key's resources per resource-type key: a key included here overrides the source's entry for that key (an empty array denies that resource type outright); a key not included here is kept from the source unchanged. Leave null or omit entirely to inherit all of the source's resources.
+	Resources *map[string][]string `json:"Resources,omitempty"`
+
+	// ValidIps A list of IP addresses or CIDR blocks (e.g. "203.0.113.0/24") that are allowed to use this key. Leave null or omit to fall back to the source key's IP restrictions; send an empty array to allow any IP address.
+	ValidIps *[]string `json:"ValidIps,omitempty"`
+}
+
 // CountryModel defines model for CountryModel.
 type CountryModel struct {
 	FlagUrl   *string   `json:"FlagUrl,omitempty"`
@@ -2028,6 +2052,39 @@ type CountryModel struct {
 	PopList   *[]string `json:"PopList,omitempty"`
 	TaxPrefix *string   `json:"TaxPrefix,omitempty"`
 	TaxRate   *float64  `json:"TaxRate,omitempty"`
+}
+
+// CreateScopedApiKeyRequest Example: {"Description":"Used by the CI pipeline","Expiry":"2020-01-01T00:00:00Z","Name":"My scoped key","Permissions":["EdgeScript.Read","EdgeScript.Update","VideoLibrary.Read"],"Resources":{"edgescript":["12345"],"videolibrary":["*"]},"ValidIps":["203.0.113.0/24"]}
+type CreateScopedApiKeyRequest struct {
+	// Description An optional description for the key.
+	Description *string `json:"Description,omitempty"`
+
+	// Expiry The UTC date and time after which the key can no longer be used. Must be in the future. Leave null or omit for a key that never expires.
+	Expiry *time.Time `json:"Expiry,omitempty"`
+
+	// GlobalAllow Grants full admin on every resource, letting this key stand in for a legacy API key. When true, Permissions and Resources must be empty or omitted.
+	GlobalAllow *bool `json:"GlobalAllow,omitempty"`
+
+	// Name A name for the key, unique on the account. Compared trimmed and case-insensitively.
+	Name string `json:"Name"`
+
+	// Permissions The list of permission scopes granted to this key, e.g. "EdgeScript.Read". The full list of valid permission strings can be retrieved from the [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions) endpoint.
+	Permissions *[]string `json:"Permissions,omitempty"`
+
+	// Resources The resources the key can access, keyed by resource type (e.g. "edgescript", "videolibrary"). Each value is a list of resource IDs the key may access, or "*" to allow all resources of that type. A permission only works on a resource type listed here: add an entry for each resource type in Permissions. The valid resource type keys are the same ones returned by the [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions) endpoint.
+	Resources *map[string][]string `json:"Resources,omitempty"`
+
+	// ValidIps A list of IP addresses or CIDR blocks (e.g. "203.0.113.0/24") that are allowed to use this key. Both IPv4 and IPv6 addresses/blocks are supported. Leave empty or null to allow any IP address.
+	ValidIps *[]string `json:"ValidIps,omitempty"`
+}
+
+// CreateScopedApiKeyResponse defines model for CreateScopedApiKeyResponse.
+type CreateScopedApiKeyResponse struct {
+	// Id The ID of the new scoped API key, used to get, copy or delete it.
+	Id *string `json:"Id,omitempty"`
+
+	// Key The scoped API key itself, starting with "bnyscpd_". Send it in the AccessKey header. It's returned only once and can't be retrieved later.
+	Key *string `json:"Key,omitempty"`
 }
 
 // DnsMonitoringStatus 0 = Unknown
@@ -2792,6 +2849,36 @@ type GeoDnsLocationModel struct {
 	OrganizationName *string `json:"OrganizationName,omitempty"`
 }
 
+// GetScopedApiKeyResponse defines model for GetScopedApiKeyResponse.
+type GetScopedApiKeyResponse struct {
+	// Description The description of the key, or null if it has none.
+	Description *string `json:"Description,omitempty"`
+
+	// Expiry The UTC date and time after which the key stops working, or null if it never expires.
+	Expiry *time.Time `json:"Expiry,omitempty"`
+
+	// GlobalAllow Whether the key skips permission and resource checks, standing in for the account API key.
+	GlobalAllow *bool `json:"GlobalAllow,omitempty"`
+
+	// Id The ID of the scoped API key.
+	Id *string `json:"Id,omitempty"`
+
+	// Name The name of the key.
+	Name *string `json:"Name,omitempty"`
+
+	// OwnerId The ID of the user who created the key: the account owner or a team member.
+	OwnerId *string `json:"OwnerId,omitempty"`
+
+	// Permissions The permission scopes granted to the key, lowercased, such as "pullzone.read".
+	Permissions *[]string `json:"Permissions,omitempty"`
+
+	// Resources The resources the key can access, keyed by lowercased resource type. "*" allows all resources of that type. The key can't access a resource type with no entry, or with an empty list.
+	Resources *map[string][]ScopedResourceNameResponse `json:"Resources,omitempty"`
+
+	// ValidIps The IP addresses or CIDR blocks allowed to use the key. Empty or null means any IP address.
+	ValidIps *[]string `json:"ValidIps,omitempty"`
+}
+
 // GetUserAuditLogResponse defines model for GetUserAuditLogResponse.
 type GetUserAuditLogResponse struct {
 	ContinuationToken *string         `json:"ContinuationToken,omitempty"`
@@ -3446,6 +3533,14 @@ type PaginationListModelOfDnsZoneModel struct {
 	HasMoreItems *bool           `json:"HasMoreItems,omitempty"`
 	Items        *[]DnsZoneModel `json:"Items,omitempty"`
 	TotalItems   *int32          `json:"TotalItems,omitempty"`
+}
+
+// PaginationListModelOfGetScopedApiKeyResponse defines model for PaginationListModelOfGetScopedApiKeyResponse.
+type PaginationListModelOfGetScopedApiKeyResponse struct {
+	CurrentPage  *int32                     `json:"CurrentPage,omitempty"`
+	HasMoreItems *bool                      `json:"HasMoreItems,omitempty"`
+	Items        *[]GetScopedApiKeyResponse `json:"Items,omitempty"`
+	TotalItems   *int32                     `json:"TotalItems,omitempty"`
 }
 
 // PaginationListModelOfPullZoneTagsModel defines model for PaginationListModelOfPullZoneTagsModel.
@@ -5696,6 +5791,33 @@ type SafeHopStatisticsModel struct {
 	TotalRequestsSaved *float64 `json:"TotalRequestsSaved,omitempty"`
 }
 
+// ScopedPermissionInfo defines model for ScopedPermissionInfo.
+type ScopedPermissionInfo struct {
+	// WildcardOnly Whether the permission only works when the key allows all resources of this type ("*" in Resources), for example because it creates resources. Specific resource IDs don't grant it.
+	WildcardOnly *bool `json:"WildcardOnly,omitempty"`
+}
+
+// ScopedResourceNameResponse defines model for ScopedResourceNameResponse.
+type ScopedResourceNameResponse struct {
+	// Id The resource ID, or "*" for all resources of the type.
+	Id *string `json:"Id,omitempty"`
+
+	// Name The resource's name when the key was created, or null for "*" and for keys created before names were recorded.
+	Name *string `json:"Name,omitempty"`
+}
+
+// ScopedResourceTypeInfo defines model for ScopedResourceTypeInfo.
+type ScopedResourceTypeInfo struct {
+	// Description A short description of the product.
+	Description *string `json:"Description,omitempty"`
+
+	// DisplayName The product name shown in the dashboard.
+	DisplayName *string `json:"DisplayName,omitempty"`
+
+	// Permissions The permissions you can grant for this resource type, keyed by permission name, such as "PullZone.Read".
+	Permissions *map[string]ScopedPermissionInfo `json:"Permissions,omitempty"`
+}
+
 // SearchResultItemModel defines model for SearchResultItemModel.
 type SearchResultItemModel struct {
 	// Id The ID of the search result item linked object
@@ -6967,6 +7089,15 @@ type ApiKeyPublicGetApiKeysByAccountEndpointParams struct {
 	PerPage *int32 `form:"perPage,omitempty" json:"perPage,omitempty"`
 }
 
+// ListScopedApiKeysEndpointListScopedApiKeysParams defines parameters for ListScopedApiKeysEndpointListScopedApiKeys.
+type ListScopedApiKeysEndpointListScopedApiKeysParams struct {
+	// Page The page number to return, starting at 1
+	Page *int32 `form:"page,omitempty" json:"page,omitempty"`
+
+	// PerPage The number of keys per page, between 5 and 1000
+	PerPage *int32 `form:"perPage,omitempty" json:"perPage,omitempty"`
+}
+
 // DnsZonePublicIndexParams defines parameters for DnsZonePublicIndex.
 type DnsZonePublicIndexParams struct {
 	Page    *int32 `form:"page,omitempty" json:"page,omitempty"`
@@ -7325,6 +7456,12 @@ type GetTranscribingStatisticsEndpointStatisticsParams struct {
 	// DateTo (Optional) The end date of the statistics. If no value is passed, current date will be used
 	DateTo *time.Time `form:"dateTo,omitempty" json:"dateTo,omitempty"`
 }
+
+// CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody defines body for CreateScopedApiKeyEndpointCreateScopedApiKey for application/json ContentType.
+type CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody = CreateScopedApiKeyRequest
+
+// CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody defines body for CopyScopedApiKeyEndpointCopyScopedApiKey for application/json ContentType.
+type CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody = CopyScopedApiKeyRequest
 
 // DnsZonePublicAddJSONRequestBody defines body for DnsZonePublicAdd for application/json ContentType.
 type DnsZonePublicAddJSONRequestBody = DnsZoneAddModel
@@ -12082,6 +12219,104 @@ type ClientInterface interface {
 	// Corresponds with GET /apikey (the `ApiKeyPublicGetApiKeysByAccountEndpoint` operationId).
 	ApiKeyPublicGetApiKeysByAccountEndpoint(ctx context.Context, params *ApiKeyPublicGetApiKeysByAccountEndpointParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListScopedApiKeysEndpointListScopedApiKeys List Scoped API Keys
+	//
+	// Lists the scoped API keys on your account, ordered by ID. The response never includes the keys themselves.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
+	ListScopedApiKeysEndpointListScopedApiKeys(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody Create Scoped API Key
+	//
+	// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+	CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateScopedApiKeyEndpointCreateScopedApiKey Create Scoped API Key
+	//
+	// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+	CreateScopedApiKeyEndpointCreateScopedApiKey(ctx context.Context, body CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions Get Scoped API Key Permissions
+	//
+	// Lists the resource types and permissions you can grant to a scoped API key, keyed by resource type. Use the resource type keys in `Resources` and the permission names in `Permissions` when you create a key. For a team member, only the resource types their own team permissions cover are returned.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Corresponds with GET /apikey/scoped/permissions (the `GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions` operationId).
+	GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteScopedApiKeyEndpointDeleteScopedApiKey Delete Scoped API Key
+	//
+	// Deletes a scoped API key. Requests made with the key stop working, though some services can keep accepting it for a few minutes.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
+	DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetScopedApiKeyEndpointGetScopedApiKey Get Scoped API Key
+	//
+	// Returns a scoped API key's name, permissions, resources, allowed IP addresses and expiry. The key itself is never returned.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
+	GetScopedApiKeyEndpointGetScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody Copy Scoped API Key
+	//
+	// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+	CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CopyScopedApiKeyEndpointCopyScopedApiKey Copy Scoped API Key
+	//
+	// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+	CopyScopedApiKeyEndpointCopyScopedApiKey(ctx context.Context, id string, body CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetBillingDetailsEndpointGetBillingDetails Get Billing Details
 	//
 	// Get the billing status details
@@ -13750,6 +13985,184 @@ type ClientInterface interface {
 // Corresponds with GET /apikey (the `ApiKeyPublicGetApiKeysByAccountEndpoint` operationId).
 func (c *Client) ApiKeyPublicGetApiKeysByAccountEndpoint(ctx context.Context, params *ApiKeyPublicGetApiKeysByAccountEndpointParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewApiKeyPublicGetApiKeysByAccountEndpointRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListScopedApiKeysEndpointListScopedApiKeys List Scoped API Keys
+//
+// Lists the scoped API keys on your account, ordered by ID. The response never includes the keys themselves.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
+func (c *Client) ListScopedApiKeysEndpointListScopedApiKeys(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListScopedApiKeysEndpointListScopedApiKeysRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody Create Scoped API Key
+//
+// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+func (c *Client) CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateScopedApiKeyEndpointCreateScopedApiKey Create Scoped API Key
+//
+// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+func (c *Client) CreateScopedApiKeyEndpointCreateScopedApiKey(ctx context.Context, body CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions Get Scoped API Key Permissions
+//
+// Lists the resource types and permissions you can grant to a scoped API key, keyed by resource type. Use the resource type keys in `Resources` and the permission names in `Permissions` when you create a key. For a team member, only the resource types their own team permissions cover are returned.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Corresponds with GET /apikey/scoped/permissions (the `GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions` operationId).
+func (c *Client) GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteScopedApiKeyEndpointDeleteScopedApiKey Delete Scoped API Key
+//
+// Deletes a scoped API key. Requests made with the key stop working, though some services can keep accepting it for a few minutes.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
+func (c *Client) DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteScopedApiKeyEndpointDeleteScopedApiKeyRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetScopedApiKeyEndpointGetScopedApiKey Get Scoped API Key
+//
+// Returns a scoped API key's name, permissions, resources, allowed IP addresses and expiry. The key itself is never returned.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
+func (c *Client) GetScopedApiKeyEndpointGetScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetScopedApiKeyEndpointGetScopedApiKeyRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody Copy Scoped API Key
+//
+// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+func (c *Client) CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CopyScopedApiKeyEndpointCopyScopedApiKey Copy Scoped API Key
+//
+// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+func (c *Client) CopyScopedApiKeyEndpointCopyScopedApiKey(ctx context.Context, id string, body CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -17114,6 +17527,254 @@ func NewApiKeyPublicGetApiKeysByAccountEndpointRequest(server string, params *Ap
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListScopedApiKeysEndpointListScopedApiKeysRequest constructs an http.Request for the ListScopedApiKeysEndpointListScopedApiKeys method
+func NewListScopedApiKeysEndpointListScopedApiKeysRequest(server string, params *ListScopedApiKeysEndpointListScopedApiKeysParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "perPage", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequest calls the generic CreateScopedApiKeyEndpointCreateScopedApiKey builder with application/json body
+func NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequest(server string, body CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequestWithBody constructs an http.Request for the CreateScopedApiKeyEndpointCreateScopedApiKey method, with any body, and a specified content type
+func NewCreateScopedApiKeyEndpointCreateScopedApiKeyRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsRequest constructs an http.Request for the GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions method
+func NewGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped/permissions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteScopedApiKeyEndpointDeleteScopedApiKeyRequest constructs an http.Request for the DeleteScopedApiKeyEndpointDeleteScopedApiKey method
+func NewDeleteScopedApiKeyEndpointDeleteScopedApiKeyRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetScopedApiKeyEndpointGetScopedApiKeyRequest constructs an http.Request for the GetScopedApiKeyEndpointGetScopedApiKey method
+func NewGetScopedApiKeyEndpointGetScopedApiKeyRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequest calls the generic CopyScopedApiKeyEndpointCopyScopedApiKey builder with application/json body
+func NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequest(server string, id string, body CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequestWithBody constructs an http.Request for the CopyScopedApiKeyEndpointCopyScopedApiKey method, with any body, and a specified content type
+func NewCopyScopedApiKeyEndpointCopyScopedApiKeyRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/apikey/scoped/%s/copy", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -23081,6 +23742,112 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /apikey (the `ApiKeyPublicGetApiKeysByAccountEndpoint` operationId).
 	ApiKeyPublicGetApiKeysByAccountEndpointWithResponse(ctx context.Context, params *ApiKeyPublicGetApiKeysByAccountEndpointParams, reqEditors ...RequestEditorFn) (*ApiKeyPublicGetApiKeysByAccountEndpointResponse, error)
 
+	// ListScopedApiKeysEndpointListScopedApiKeysWithResponse List Scoped API Keys
+	//
+	// Lists the scoped API keys on your account, ordered by ID. The response never includes the keys themselves.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
+	ListScopedApiKeysEndpointListScopedApiKeysWithResponse(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*ListScopedApiKeysEndpointListScopedApiKeysResponse, error)
+
+	// CreateScopedApiKeyEndpointCreateScopedApiKeyWithBodyWithResponse Create Scoped API Key
+	//
+	// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+	CreateScopedApiKeyEndpointCreateScopedApiKeyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateScopedApiKeyEndpointCreateScopedApiKeyResponse, error)
+
+	// CreateScopedApiKeyEndpointCreateScopedApiKeyWithResponse Create Scoped API Key
+	//
+	// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+	CreateScopedApiKeyEndpointCreateScopedApiKeyWithResponse(ctx context.Context, body CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateScopedApiKeyEndpointCreateScopedApiKeyResponse, error)
+
+	// GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsWithResponse Get Scoped API Key Permissions
+	//
+	// Lists the resource types and permissions you can grant to a scoped API key, keyed by resource type. Use the resource type keys in `Resources` and the permission names in `Permissions` when you create a key. For a team member, only the resource types their own team permissions cover are returned.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /apikey/scoped/permissions (the `GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions` operationId).
+	GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse, error)
+
+	// DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithResponse Delete Scoped API Key
+	//
+	// Deletes a scoped API key. Requests made with the key stop working, though some services can keep accepting it for a few minutes.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
+	DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse, error)
+
+	// GetScopedApiKeyEndpointGetScopedApiKeyWithResponse Get Scoped API Key
+	//
+	// Returns a scoped API key's name, permissions, resources, allowed IP addresses and expiry. The key itself is never returned.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
+	GetScopedApiKeyEndpointGetScopedApiKeyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetScopedApiKeyEndpointGetScopedApiKeyResponse, error)
+
+	// CopyScopedApiKeyEndpointCopyScopedApiKeyWithBodyWithResponse Copy Scoped API Key
+	//
+	// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+	CopyScopedApiKeyEndpointCopyScopedApiKeyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyScopedApiKeyEndpointCopyScopedApiKeyResponse, error)
+
+	// CopyScopedApiKeyEndpointCopyScopedApiKeyWithResponse Copy Scoped API Key
+	//
+	// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+	//
+	// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+	//
+	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+	//
+	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+	CopyScopedApiKeyEndpointCopyScopedApiKeyWithResponse(ctx context.Context, id string, body CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyScopedApiKeyEndpointCopyScopedApiKeyResponse, error)
+
 	// GetBillingDetailsEndpointGetBillingDetailsWithResponse Get Billing Details
 	//
 	// Get the billing status details
@@ -24917,6 +25684,315 @@ func (r ApiKeyPublicGetApiKeysByAccountEndpointResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ApiKeyPublicGetApiKeysByAccountEndpointResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListScopedApiKeysEndpointListScopedApiKeysResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PaginationListModelOfGetScopedApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) GetJSON200() *PaginationListModelOfGetScopedApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListScopedApiKeysEndpointListScopedApiKeysResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateScopedApiKeyEndpointCreateScopedApiKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CreateScopedApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiErrorData
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) GetJSON200() *CreateScopedApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) GetJSON403() *ApiErrorData {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) GetJSON500() *ApiErrorData {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateScopedApiKeyEndpointCreateScopedApiKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]ScopedResourceTypeInfo
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse) GetJSON200() *map[string]ScopedResourceTypeInfo {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetScopedApiKeyEndpointGetScopedApiKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GetScopedApiKeyResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) GetJSON200() *GetScopedApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetScopedApiKeyEndpointGetScopedApiKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CopyScopedApiKeyEndpointCopyScopedApiKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CreateScopedApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiErrorData
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ApiErrorData
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetJSON200() *CreateScopedApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetJSON403() *ApiErrorData {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetJSON404() *ApiErrorData {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetJSON500() *ApiErrorData {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyScopedApiKeyEndpointCopyScopedApiKeyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -29958,6 +31034,160 @@ func (c *ClientWithResponses) ApiKeyPublicGetApiKeysByAccountEndpointWithRespons
 	return ParseApiKeyPublicGetApiKeysByAccountEndpointResponse(rsp)
 }
 
+// ListScopedApiKeysEndpointListScopedApiKeysWithResponse List Scoped API Keys
+//
+// Lists the scoped API keys on your account, ordered by ID. The response never includes the keys themselves.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
+func (c *ClientWithResponses) ListScopedApiKeysEndpointListScopedApiKeysWithResponse(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*ListScopedApiKeysEndpointListScopedApiKeysResponse, error) {
+	rsp, err := c.ListScopedApiKeysEndpointListScopedApiKeys(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListScopedApiKeysEndpointListScopedApiKeysResponse(rsp)
+}
+
+// CreateScopedApiKeyEndpointCreateScopedApiKeyWithBodyWithResponse Create Scoped API Key
+//
+// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+func (c *ClientWithResponses) CreateScopedApiKeyEndpointCreateScopedApiKeyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateScopedApiKeyEndpointCreateScopedApiKeyResponse, error) {
+	rsp, err := c.CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateScopedApiKeyEndpointCreateScopedApiKeyResponse(rsp)
+}
+
+// CreateScopedApiKeyEndpointCreateScopedApiKeyWithResponse Create Scoped API Key
+//
+// Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /apikey/scoped (the `CreateScopedApiKeyEndpointCreateScopedApiKey` operationId).
+func (c *ClientWithResponses) CreateScopedApiKeyEndpointCreateScopedApiKeyWithResponse(ctx context.Context, body CreateScopedApiKeyEndpointCreateScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateScopedApiKeyEndpointCreateScopedApiKeyResponse, error) {
+	rsp, err := c.CreateScopedApiKeyEndpointCreateScopedApiKey(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateScopedApiKeyEndpointCreateScopedApiKeyResponse(rsp)
+}
+
+// GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsWithResponse Get Scoped API Key Permissions
+//
+// Lists the resource types and permissions you can grant to a scoped API key, keyed by resource type. Use the resource type keys in `Resources` and the permission names in `Permissions` when you create a key. For a team member, only the resource types their own team permissions cover are returned.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /apikey/scoped/permissions (the `GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions` operationId).
+func (c *ClientWithResponses) GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse, error) {
+	rsp, err := c.GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse(rsp)
+}
+
+// DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithResponse Delete Scoped API Key
+//
+// Deletes a scoped API key. Requests made with the key stop working, though some services can keep accepting it for a few minutes.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
+func (c *ClientWithResponses) DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse, error) {
+	rsp, err := c.DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse(rsp)
+}
+
+// GetScopedApiKeyEndpointGetScopedApiKeyWithResponse Get Scoped API Key
+//
+// Returns a scoped API key's name, permissions, resources, allowed IP addresses and expiry. The key itself is never returned.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
+func (c *ClientWithResponses) GetScopedApiKeyEndpointGetScopedApiKeyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetScopedApiKeyEndpointGetScopedApiKeyResponse, error) {
+	rsp, err := c.GetScopedApiKeyEndpointGetScopedApiKey(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetScopedApiKeyEndpointGetScopedApiKeyResponse(rsp)
+}
+
+// CopyScopedApiKeyEndpointCopyScopedApiKeyWithBodyWithResponse Copy Scoped API Key
+//
+// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+func (c *ClientWithResponses) CopyScopedApiKeyEndpointCopyScopedApiKeyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyScopedApiKeyEndpointCopyScopedApiKeyResponse, error) {
+	rsp, err := c.CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyScopedApiKeyEndpointCopyScopedApiKeyResponse(rsp)
+}
+
+// CopyScopedApiKeyEndpointCopyScopedApiKeyWithResponse Copy Scoped API Key
+//
+// Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.
+//
+// The response holds the key itself in `Key`. It's returned only once, so store it securely.
+//
+// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
+//
+// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /apikey/scoped/{id}/copy (the `CopyScopedApiKeyEndpointCopyScopedApiKey` operationId).
+func (c *ClientWithResponses) CopyScopedApiKeyEndpointCopyScopedApiKeyWithResponse(ctx context.Context, id string, body CopyScopedApiKeyEndpointCopyScopedApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyScopedApiKeyEndpointCopyScopedApiKeyResponse, error) {
+	rsp, err := c.CopyScopedApiKeyEndpointCopyScopedApiKey(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyScopedApiKeyEndpointCopyScopedApiKeyResponse(rsp)
+}
+
 // GetBillingDetailsEndpointGetBillingDetailsWithResponse Get Billing Details
 //
 // # Get the billing status details
@@ -32762,6 +33992,270 @@ func ParseApiKeyPublicGetApiKeysByAccountEndpointResponse(rsp *http.Response) (*
 
 	case rsp.StatusCode == 500:
 		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseListScopedApiKeysEndpointListScopedApiKeysResponse parses an HTTP response from a ListScopedApiKeysEndpointListScopedApiKeysWithResponse call
+func ParseListScopedApiKeysEndpointListScopedApiKeysResponse(rsp *http.Response) (*ListScopedApiKeysEndpointListScopedApiKeysResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListScopedApiKeysEndpointListScopedApiKeysResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PaginationListModelOfGetScopedApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateScopedApiKeyEndpointCreateScopedApiKeyResponse parses an HTTP response from a CreateScopedApiKeyEndpointCreateScopedApiKeyWithResponse call
+func ParseCreateScopedApiKeyEndpointCreateScopedApiKeyResponse(rsp *http.Response) (*CreateScopedApiKeyEndpointCreateScopedApiKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateScopedApiKeyEndpointCreateScopedApiKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreateScopedApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse parses an HTTP response from a GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsWithResponse call
+func ParseGetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse(rsp *http.Response) (*GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]ScopedResourceTypeInfo
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse parses an HTTP response from a DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithResponse call
+func ParseDeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse(rsp *http.Response) (*DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetScopedApiKeyEndpointGetScopedApiKeyResponse parses an HTTP response from a GetScopedApiKeyEndpointGetScopedApiKeyWithResponse call
+func ParseGetScopedApiKeyEndpointGetScopedApiKeyResponse(rsp *http.Response) (*GetScopedApiKeyEndpointGetScopedApiKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetScopedApiKeyEndpointGetScopedApiKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GetScopedApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseCopyScopedApiKeyEndpointCopyScopedApiKeyResponse parses an HTTP response from a CopyScopedApiKeyEndpointCopyScopedApiKeyWithResponse call
+func ParseCopyScopedApiKeyEndpointCopyScopedApiKeyResponse(rsp *http.Response) (*CopyScopedApiKeyEndpointCopyScopedApiKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyScopedApiKeyEndpointCopyScopedApiKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreateScopedApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
