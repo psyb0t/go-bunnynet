@@ -1172,6 +1172,7 @@ const (
 	PullZoneOriginTypeOriginUrl       PullZoneOriginType = 0
 	PullZoneOriginTypePushZone        PullZoneOriginType = 6
 	PullZoneOriginTypeStorageZone     PullZoneOriginType = 2
+	PullZoneOriginTypeStreamLibrary   PullZoneOriginType = 8
 )
 
 // Valid indicates whether the value is a known member of the PullZoneOriginType enum.
@@ -1190,6 +1191,8 @@ func (e PullZoneOriginType) Valid() bool {
 	case PullZoneOriginTypePushZone:
 		return true
 	case PullZoneOriginTypeStorageZone:
+		return true
+	case PullZoneOriginTypeStreamLibrary:
 		return true
 	default:
 		return false
@@ -4104,6 +4107,7 @@ type PullZoneAddModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneAddModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -4286,6 +4290,7 @@ type PullZoneAddModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneAddModel_OriginType struct {
 	union json.RawMessage
 }
@@ -4792,6 +4797,7 @@ type PullZoneModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl The origin URL of the pull zone where the files are fetched from.
@@ -4990,6 +4996,7 @@ type PullZoneModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneModel_OriginType struct {
 	union json.RawMessage
 }
@@ -5058,6 +5065,7 @@ type PullZoneOptimizerClassModel struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneOriginType int
 
 // PullZonePurgeModel defines model for PullZonePurgeModel.
@@ -5455,6 +5463,7 @@ type PullZoneSettingsModel struct {
 	// 4 = Edge Script
 	// 5 = Magic Containers
 	// 6 = Push Zone
+	// 8 = Stream Library
 	OriginType *PullZoneSettingsModel_OriginType `json:"OriginType,omitempty"`
 
 	// OriginUrl Sets the origin URL of the Pull Zone
@@ -5637,6 +5646,7 @@ type PullZoneSettingsModel_OptimizerWatermarkPosition struct {
 // 4 = Edge Script
 // 5 = Magic Containers
 // 6 = Push Zone
+// 8 = Stream Library
 type PullZoneSettingsModel_OriginType struct {
 	union json.RawMessage
 }
@@ -6021,6 +6031,9 @@ type StorageZoneModel struct {
 	// FilesStored The total number of files stored by this zone
 	FilesStored *int64 `json:"FilesStored,omitempty"`
 
+	// FtpEnabled Whether FTP access is enabled.
+	FtpEnabled *bool `json:"FtpEnabled,omitempty"`
+
 	// Id The ID of the storage zone
 	Id *int64 `json:"Id,omitempty"`
 
@@ -6053,6 +6066,9 @@ type StorageZoneModel struct {
 
 	// S3Hostname Determines the S3 compatible hostname for this zone
 	S3Hostname *string `json:"S3Hostname,omitempty"`
+
+	// SftpEnabled Whether SFTP access is enabled.
+	SftpEnabled *bool `json:"SftpEnabled,omitempty"`
 
 	// StorageHostname Determines the storage hostname for this zone
 	StorageHostname *string `json:"StorageHostname,omitempty"`
@@ -6094,6 +6110,9 @@ type StorageZoneModel_ZoneTier struct {
 
 // StorageZoneModelAdd defines model for StorageZoneModelAdd.
 type StorageZoneModelAdd struct {
+	// FtpEnabled Whether FTP access is enabled. Omitted or null defaults to false.
+	FtpEnabled *bool `json:"FtpEnabled,omitempty"`
+
 	// Name The name of the storage zone
 	Name string `json:"Name"`
 
@@ -6102,6 +6121,9 @@ type StorageZoneModelAdd struct {
 
 	// ReplicationRegions The code of the main storage zone region (Possible values: DE, NY, LA, SG, SYD)
 	ReplicationRegions *[]string `json:"ReplicationRegions,omitempty"`
+
+	// SftpEnabled Whether SFTP access is enabled. Omitted or null defaults to false.
+	SftpEnabled *bool `json:"SftpEnabled,omitempty"`
 
 	// StorageZoneType The Storage Zone S3 support type
 	//
@@ -6141,6 +6163,9 @@ type StorageZoneSettingsModel struct {
 	// Custom404FilePath The path to the custom file that will be returned in a case of 404
 	Custom404FilePath *string `json:"Custom404FilePath,omitempty"`
 
+	// FtpEnabled Whether FTP access is enabled. Omitted or null leaves the current setting unchanged.
+	FtpEnabled *bool `json:"FtpEnabled,omitempty"`
+
 	// OriginUrl The origin URL of the storage zone
 	OriginUrl *string `json:"OriginUrl,omitempty"`
 
@@ -6149,6 +6174,9 @@ type StorageZoneSettingsModel struct {
 
 	// Rewrite404To200 Rewrite 404 status code to 200 for URLs without extension
 	Rewrite404To200 *bool `json:"Rewrite404To200,omitempty"`
+
+	// SftpEnabled Whether SFTP access is enabled. Omitted or null leaves the current setting unchanged.
+	SftpEnabled *bool `json:"SftpEnabled,omitempty"`
 }
 
 // StorageZoneStatisticsModel defines model for StorageZoneStatisticsModel.

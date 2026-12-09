@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.1, 2026-12-09
+
+- Added the `PullZoneOriginTypeStreamLibrary` constant (value 8) to `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns true for it.
+- Added the `FtpEnabled` and `SftpEnabled` fields (`*bool`) to `StorageZoneModel`, `StorageZoneModelAdd` and `StorageZoneSettingsModel`. On `StorageZoneModelAdd`, omitting them defaults to false. On `StorageZoneSettingsModel`, omitting them leaves the current setting unchanged.
+- Documentation only: the `OriginType` doc comments on `PullZoneAddModel`, `PullZoneModel` and `PullZoneSettingsModel` now list "8 = Stream Library".
+
 ## v0.7.0, 2026-12-04
 
 - Added the scoped API key endpoints: `GET /apikey/scoped` (`Client.ListScopedApiKeysEndpointListScopedApiKeys`), `POST /apikey/scoped` (`Client.CreateScopedApiKeyEndpointCreateScopedApiKey` and `CreateScopedApiKeyEndpointCreateScopedApiKeyWithBody`), `GET /apikey/scoped/permissions` (`Client.GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions`), `GET /apikey/scoped/{id}` (`Client.GetScopedApiKeyEndpointGetScopedApiKey`), `DELETE /apikey/scoped/{id}` (`Client.DeleteScopedApiKeyEndpointDeleteScopedApiKey`) and `POST /apikey/scoped/{id}/copy` (`Client.CopyScopedApiKeyEndpointCopyScopedApiKey` and `CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody`).
