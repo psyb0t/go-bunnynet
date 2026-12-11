@@ -5786,6 +5786,15 @@ type ResetPullZoneSecurityKeyModel struct {
 	SecurityKey *string `json:"SecurityKey,omitempty"`
 }
 
+// ResolvedDnsZoneModel defines model for ResolvedDnsZoneModel.
+type ResolvedDnsZoneModel struct {
+	// Domain The domain of the DNS Zone
+	Domain *string `json:"Domain,omitempty"`
+
+	// Id The ID of the DNS Zone
+	Id *int64 `json:"Id,omitempty"`
+}
+
 // SafeHopStatisticsModel defines model for SafeHopStatisticsModel.
 type SafeHopStatisticsModel struct {
 	// RequestsRetriedChart The constructed chart of requests retried
@@ -7139,6 +7148,12 @@ type DnsZonePublicIndexParams struct {
 	View *struct {
 		union json.RawMessage
 	} `form:"view,omitempty" json:"view,omitempty"`
+}
+
+// DnsZonePublicResolveParams defines parameters for DnsZonePublicResolve.
+type DnsZonePublicResolveParams struct {
+	// Domain The domain of the DNS Zone, e.g. example.com. Must match the zone's domain as it was added, ignoring case; subdomains are not resolved to their parent zone.
+	Domain string `form:"domain" json:"domain"`
 }
 
 // DnsZonePublicIndex2Params defines parameters for DnsZonePublicIndex2.
@@ -12253,7 +12268,7 @@ type ClientInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
 	ListScopedApiKeysEndpointListScopedApiKeys(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12299,7 +12314,7 @@ type ClientInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
 	DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12310,7 +12325,7 @@ type ClientInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
 	GetScopedApiKeyEndpointGetScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12323,7 +12338,7 @@ type ClientInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12338,7 +12353,7 @@ type ClientInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12487,6 +12502,16 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
 	TriggerDnsZoneRecordScanEndpointTriggerScan(ctx context.Context, body TriggerDnsZoneRecordScanEndpointTriggerScanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DnsZonePublicResolve Resolve DNS Zone ID by domain
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
+	// Corresponds with GET /dnszone/resolve (the `DnsZonePublicResolve` operationId).
+	DnsZonePublicResolve(ctx context.Context, params *DnsZonePublicResolveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DnsZonePublicDelete Delete DNS Zone
 	//
@@ -14029,7 +14054,7 @@ func (c *Client) ApiKeyPublicGetApiKeysByAccountEndpoint(ctx context.Context, pa
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Corresponds with GET /apikey/scoped (the `ListScopedApiKeysEndpointListScopedApiKeys` operationId).
 func (c *Client) ListScopedApiKeysEndpointListScopedApiKeys(ctx context.Context, params *ListScopedApiKeysEndpointListScopedApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14115,7 +14140,7 @@ func (c *Client) GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions(ct
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Corresponds with DELETE /apikey/scoped/{id} (the `DeleteScopedApiKeyEndpointDeleteScopedApiKey` operationId).
 func (c *Client) DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14136,7 +14161,7 @@ func (c *Client) DeleteScopedApiKeyEndpointDeleteScopedApiKey(ctx context.Contex
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Corresponds with GET /apikey/scoped/{id} (the `GetScopedApiKeyEndpointGetScopedApiKey` operationId).
 func (c *Client) GetScopedApiKeyEndpointGetScopedApiKey(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14159,7 +14184,7 @@ func (c *Client) GetScopedApiKeyEndpointGetScopedApiKey(ctx context.Context, id 
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Takes any type of body and a specified content type.
 //
@@ -14184,7 +14209,7 @@ func (c *Client) CopyScopedApiKeyEndpointCopyScopedApiKeyWithBody(ctx context.Co
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -14474,6 +14499,26 @@ func (c *Client) TriggerDnsZoneRecordScanEndpointTriggerScanWithBody(ctx context
 // Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
 func (c *Client) TriggerDnsZoneRecordScanEndpointTriggerScan(ctx context.Context, body TriggerDnsZoneRecordScanEndpointTriggerScanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTriggerDnsZoneRecordScanEndpointTriggerScanRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DnsZonePublicResolve Resolve DNS Zone ID by domain
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
+// Corresponds with GET /dnszone/resolve (the `DnsZonePublicResolve` operationId).
+func (c *Client) DnsZonePublicResolve(ctx context.Context, params *DnsZonePublicResolveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDnsZonePublicResolveRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -18216,6 +18261,56 @@ func NewTriggerDnsZoneRecordScanEndpointTriggerScanRequestWithBody(server string
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDnsZonePublicResolveRequest constructs an http.Request for the DnsZonePublicResolve method
+func NewDnsZonePublicResolveRequest(server string, params *DnsZonePublicResolveParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/dnszone/resolve")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "domain", params.Domain, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -23776,7 +23871,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -23826,7 +23921,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -23839,7 +23934,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -23854,7 +23949,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23869,7 +23964,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 	//
-	// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+	// Team members only see and manage the scoped API keys they created.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -24034,6 +24129,18 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /dnszone/records/scan (the `TriggerDnsZoneRecordScanEndpointTriggerScan` operationId).
 	TriggerDnsZoneRecordScanEndpointTriggerScanWithResponse(ctx context.Context, body TriggerDnsZoneRecordScanEndpointTriggerScanJSONRequestBody, reqEditors ...RequestEditorFn) (*TriggerDnsZoneRecordScanEndpointTriggerScanResponse, error)
+
+	// DnsZonePublicResolveWithResponse Resolve DNS Zone ID by domain
+	//
+	// Scoped API key permissions (any one of):
+	//
+	// - `DnsZone.Read`
+	// - `DnsZone.Update`
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /dnszone/resolve (the `DnsZonePublicResolve` operationId).
+	DnsZonePublicResolveWithResponse(ctx context.Context, params *DnsZonePublicResolveParams, reqEditors ...RequestEditorFn) (*DnsZonePublicResolveResponse, error)
 
 	// DnsZonePublicDeleteWithResponse Delete DNS Zone
 	//
@@ -26458,6 +26565,54 @@ func (r TriggerDnsZoneRecordScanEndpointTriggerScanResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r TriggerDnsZoneRecordScanEndpointTriggerScanResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DnsZonePublicResolveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ResolvedDnsZoneModel
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ApiErrorData
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DnsZonePublicResolveResponse) GetJSON200() *ResolvedDnsZoneModel {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DnsZonePublicResolveResponse) GetJSON400() *ApiErrorData {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r DnsZonePublicResolveResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DnsZonePublicResolveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DnsZonePublicResolveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DnsZonePublicResolveResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -31068,7 +31223,7 @@ func (c *ClientWithResponses) ApiKeyPublicGetApiKeysByAccountEndpointWithRespons
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -31142,7 +31297,7 @@ func (c *ClientWithResponses) GetScopedApiKeyPermissionsEndpointGetScopedApiKeyP
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -31161,7 +31316,7 @@ func (c *ClientWithResponses) DeleteScopedApiKeyEndpointDeleteScopedApiKeyWithRe
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -31182,7 +31337,7 @@ func (c *ClientWithResponses) GetScopedApiKeyEndpointGetScopedApiKeyWithResponse
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -31203,7 +31358,7 @@ func (c *ClientWithResponses) CopyScopedApiKeyEndpointCopyScopedApiKeyWithBodyWi
 //
 // Call this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.
 //
-// Team members with permission to manage API keys only see and manage the scoped API keys they created.
+// Team members only see and manage the scoped API keys they created.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -31457,6 +31612,24 @@ func (c *ClientWithResponses) TriggerDnsZoneRecordScanEndpointTriggerScanWithRes
 		return nil, err
 	}
 	return ParseTriggerDnsZoneRecordScanEndpointTriggerScanResponse(rsp)
+}
+
+// DnsZonePublicResolveWithResponse Resolve DNS Zone ID by domain
+//
+// Scoped API key permissions (any one of):
+//
+// - `DnsZone.Read`
+// - `DnsZone.Update`
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /dnszone/resolve (the `DnsZonePublicResolve` operationId).
+func (c *ClientWithResponses) DnsZonePublicResolveWithResponse(ctx context.Context, params *DnsZonePublicResolveParams, reqEditors ...RequestEditorFn) (*DnsZonePublicResolveResponse, error) {
+	rsp, err := c.DnsZonePublicResolve(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDnsZonePublicResolveResponse(rsp)
 }
 
 // DnsZonePublicDeleteWithResponse Delete DNS Zone
@@ -34612,6 +34785,51 @@ func ParseTriggerDnsZoneRecordScanEndpointTriggerScanResponse(rsp *http.Response
 		break // No content-type
 
 	case rsp.StatusCode == 404:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDnsZonePublicResolveResponse parses an HTTP response from a DnsZonePublicResolveWithResponse call
+func ParseDnsZonePublicResolveResponse(rsp *http.Response) (*DnsZonePublicResolveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DnsZonePublicResolveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResolvedDnsZoneModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiErrorData
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
 		break // No content-type
 
 	}

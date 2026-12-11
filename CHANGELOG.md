@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.0, 2026-12-11
+
+- Added the DNS zone resolve endpoint `GET /dnszone/resolve` (`Client.DnsZonePublicResolve` and `ClientWithResponses.DnsZonePublicResolveWithResponse`). It takes a `domain` query parameter and returns the zone ID for an exact domain match. Subdomains do not resolve to their parent zone.
+- Added the request builder `NewDnsZonePublicResolveRequest`, the parser `ParseDnsZonePublicResolveResponse`, the response type `DnsZonePublicResolveResponse`, the parameter type `DnsZonePublicResolveParams` and the model `ResolvedDnsZoneModel` with `Domain` and `Id` fields.
+- `ClientInterface` and `ClientWithResponsesInterface` gain the new methods. Code that implements or mocks these interfaces must add them.
+- Documentation only: the doc comments on the scoped API key methods now say "Team members only see and manage the scoped API keys they created."
+- The minimum Go version in `go.mod` is now 1.26.12, which fixes the standard library vulnerabilities GO-2026-7052, GO-2026-7051 and GO-2026-7049 reported by govulncheck.
+- The development image `Dockerfile.dev` and the setup reference now use Go 1.26.12.
+
 ## v0.7.1, 2026-12-09
 
 - Added the `PullZoneOriginTypeStreamLibrary` constant (value 8) to `PullZoneOriginType`. `PullZoneOriginType.Valid` now returns true for it.
