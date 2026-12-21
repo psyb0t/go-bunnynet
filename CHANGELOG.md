@@ -2,6 +2,10 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.1, 2026-12-21
+
+- Added the `ReadOnly` field (`*bool`) to `StorageZoneModel`. It reports whether the storage zone is temporarily read-only. While it is read-only, the zone rejects every write and still serves reads.
+
 ## v0.8.0, 2026-12-11
 
 - Added the DNS zone resolve endpoint `GET /dnszone/resolve` (`Client.DnsZonePublicResolve` and `ClientWithResponses.DnsZonePublicResolveWithResponse`). It takes a `domain` query parameter and returns the zone ID for an exact domain match. Subdomains do not resolve to their parent zone.

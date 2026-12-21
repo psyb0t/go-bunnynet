@@ -6058,6 +6058,9 @@ type StorageZoneModel struct {
 	// PullZones The list of pull zones connected to this storage zone
 	PullZones *[]PullZoneModel `json:"PullZones,omitempty"`
 
+	// ReadOnly Determines if the storage zone is temporarily read-only. While read-only, every write to the zone is rejected and reads continue.
+	ReadOnly *bool `json:"ReadOnly,omitempty"`
+
 	// ReadOnlyPassword The read-only API access key or FTP password
 	ReadOnlyPassword *string `json:"ReadOnlyPassword,omitempty"`
 
